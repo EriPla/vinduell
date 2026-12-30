@@ -1,233 +1,154 @@
 <!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vinduellen</title>
-<meta name="claude:search" content="Et live blindsmakingsspill for vin på norsk. Gjestene blir med fra egen telefon, gir poeng og gjetter land, drue og pris. Verten styrer rekkefølgen og avslører etter hver vin eller til slutt, og til slutt kåres vinnervinen. Mørk burgunder med rosa og flasker i papirposer.">
+<title>Nyttårsvinen</title>
+<meta name="claude:search" content="Et enkelt live blindsmakingsspill for vin på norsk. Gjestene skriver navnet sitt, gir hver vin stjerner og gjetter land og pris fra egen telefon. Verten viser fasit etter hver vin, og til slutt kåres beste vin og beste gjetter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#430a22;--deep:#2e0517;--up:#5f1433;--ink:#fff0ec;--soft:#f0b9bd;--rose:#ff9fa5;--hit:#e6f56a;--bag:#d9a878}
+:root{color-scheme:dark;--bg:#430a22;--deep:#2e0517;--up:#64173a;--ink:#fff0ec;--soft:#f0b9bd;--rose:#ff9fa5;--hit:#e6f56a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(40px,11vw,52px)}h2{font-size:26px}p{margin:0}
-main{max-width:560px;margin:auto;padding:20px 18px 150px;display:grid;gap:22px}
-#live{display:grid;gap:22px}#live:empty{display:none}
-header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--deep);font-size:15px}
-header:empty{display:none}
+h1,h2,.big{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:40px}h2{font-size:26px}p{margin:0}
+main{max-width:540px;margin:auto;padding:20px 18px 170px;display:grid;gap:24px}
+#view,#live{display:grid;gap:24px}#live:empty,#host:empty,#msg:empty{display:none}
 button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--up);cursor:pointer;font-weight:600}
-button.go{background:var(--hit);color:#2e0517;font-weight:800;width:100%}
-button.txt{background:none;text-decoration:underline;padding:6px;min-height:44px;color:var(--soft)}
-button.sel{background:var(--rose);color:#2e0517}
+.go{background:var(--hit);color:#2e0517;font-weight:800;width:100%;min-height:54px}
+.txt{background:none;text-decoration:underline;padding:6px;min-height:44px;color:var(--soft)}
 button:disabled{opacity:.45}
-:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
-form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}
-input,select{width:100%;min-height:50px;border-radius:12px;border:2px solid #8c3355;background:var(--deep);padding:8px 14px;font-weight:400}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:focus-visible{outline:3px solid var(--hit);outline-offset:3px}
+form{display:grid;gap:26px}label,fieldset{display:grid;gap:8px;font-weight:600;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px}
+.in{width:100%;min-height:52px;border-radius:12px;border:2px solid #8c3355;background:var(--deep);padding:8px 14px;font-weight:400}
+.chk{grid-template-columns:28px minmax(0,1fr);align-items:center;font-weight:400}.chk input{width:22px;height:22px;accent-color:var(--hit)}
 .soft{color:var(--soft)}.small{font-size:15px}
-.pic{background:var(--deep);margin:-20px calc(50% - 50vw) 0;display:flex;justify-content:center;align-items:end;gap:4px;padding:26px 0 0;overflow:hidden}
-.pic svg{height:min(250px,36vh);width:auto;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tag{background:var(--up);border-radius:99px;padding:6px 13px;font-size:15px}.tag.on{background:var(--rose);color:#2e0517;font-weight:600}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.code{font-size:54px;letter-spacing:.08em}
-.qr{background:#fff;padding:12px;border-radius:12px;width:190px}.qr svg{display:block;width:100%;height:auto}
-input[type=range]{accent-color:var(--hit);padding:0;border:0;background:none}
-.score{font-size:84px;text-align:center;color:var(--hit)}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;align-items:center}
-.bar i{grid-column:1/-1;height:10px;border-radius:9px;background:var(--rose);width:var(--w);min-width:6px;animation:grow .9s ease-out}
-.bar b{text-align:right}.bar .small{grid-column:1/-1}
-.hit{color:var(--hit);font-weight:600}
-#host{position:fixed;inset:auto 0 0;background:var(--deep);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));}
-#host:empty{display:none}#host>div{max-width:524px;margin:auto;display:grid;gap:4px}
-.win{background:var(--hit);color:#2e0517;margin:-20px calc(50% - 50vw) 0;padding:28px 18px;text-align:center;display:grid;gap:6px;justify-items:center}
-.win svg{height:210px}.win .big{font-size:40px}
-dl{margin:0;display:grid;gap:16px}dt{color:var(--soft)}dd{margin:0}dd .big{font-size:25px;display:block}
-#msg{color:var(--hit);min-height:0}
-@keyframes grow{from{width:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pic{background:var(--deep);margin:-20px calc(50% - 50vw) 0;display:flex;justify-content:center;gap:4px;padding:24px 0 0;overflow:hidden}
+.pic svg{height:min(230px,32vh);display:block}
+.star{display:flex;touch-action:none;cursor:pointer;width:100%;max-width:340px;margin:auto}.star svg{flex:1;height:auto}
+.land{display:flex;flex-wrap:wrap;gap:8px}.land label{position:relative;display:block}.land input{position:absolute;opacity:0;inset:0}
+.land span{display:block;padding:10px 15px;border-radius:12px;background:var(--up);font-weight:600}
+.land input:checked+span{background:var(--rose);color:#2e0517}.land input:focus-visible+span{outline:3px solid var(--hit)}
+input[type=range]{width:100%;height:44px;accent-color:var(--hit);margin:0}
+.kr{font-size:44px;text-align:center;color:var(--hit)}
+.win{background:var(--hit);color:#2e0517;margin:-20px calc(50% - 50vw) 0;padding:26px 18px;text-align:center;display:grid;gap:6px;justify-items:center}
+.win svg.b{height:180px}.win .big{font-size:34px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}li>.small{grid-column:1/-1}
+.pt{color:var(--hit);font-weight:800;font-size:20px}.mini{display:inline-flex;width:100px;vertical-align:middle}.mini svg{flex:1}
+#host{position:fixed;inset:auto 0 0;background:var(--deep);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+#host>div{max-width:504px;margin:auto;display:grid;gap:4px;justify-items:center}
+#net{background:var(--deep);padding:8px 18px;font-size:15px;color:var(--soft)}#msg{color:var(--hit)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header id="top"></header>
-<main><div id="view" style="display:grid;gap:22px"></div><div id="live"></div><p id="msg" role="status"></p></main>
+<div id="net" role="status">Kobler til …</div>
+<main><div id="view"></div><div id="live"></div><p id="msg" role="status"></p></main>
 <div id="host"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>{
-/* Live-synk: åpne MQTT-meldingstjenester. To brukes samtidig, så spillet overlever at én er nede. */
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
-const ROOT='vinduellen-no/v2/';
-const LAND=['Frankrike','Italia','Spania','Portugal','Tyskland','Østerrike','USA','Argentina','Chile','Sør-Afrika','Australia','New Zealand','Annet'];
-const DRUE=['Pinot noir','Cabernet sauvignon','Merlot','Syrah/shiraz','Nebbiolo','Sangiovese','Tempranillo','Grenache','Malbec','Primitivo/zinfandel','Chardonnay','Riesling','Sauvignon blanc','Chenin blanc','Grüner veltliner','Pinot gris','Blanding','Annet'];
-/* Kveldens viner, i serveringsrekkefølge. drue2 godtas også som riktig svar. */
+/* Kveldens viner i serveringsrekkefølge. */
 const VINER=[
- {id:'s1',name:'P.A. Larsen Coteaux-Bourguignons Blanc',land:'Frankrike',sted:'Burgund',drue:'Chardonnay',drue2:'Blanding',druer:'80 % chardonnay og 20 % aligoté',price:229.9},
- {id:'s2',name:'Land of Saints Chardonnay 2023',land:'USA',sted:'Santa Barbara County, California',drue:'Chardonnay',price:309.9},
- {id:'s3',name:'Jacopo Biondi Santi Sassoalloro 2024',land:'Italia',sted:'Toscana',drue:'Sangiovese',price:254.9},
- {id:'s4',name:'P. A. Larsen Rioja 2022',land:'Spania',sted:'Rioja',drue:'Tempranillo',price:174.9}];
-const $=i=>document.getElementById(i);
-const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
-const num=(x,d=1)=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:d});
-const store={get(k){try{return JSON.parse(localStorage.getItem('vin2:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('vin2:'+k,JSON.stringify(v))}catch{}}};
+ {name:'P.A. Larsen Coteaux-Bourguignons Blanc',land:'Frankrike',sted:'Burgund',price:230},
+ {name:'Land of Saints Chardonnay 2023',land:'USA',sted:'Santa Barbara, California',price:310},
+ {name:'Jacopo Biondi Santi Sassoalloro 2024',land:'Italia',sted:'Toscana',price:255},
+ {name:'P. A. Larsen Rioja 2022',land:'Spania',sted:'Rioja',price:175}];
+const LAND=['Frankrike','Italia','Spania','Portugal','Tyskland','Østerrike','USA','Argentina','Chile','Sør-Afrika','Annet'];
+/* Poeng: riktig land gir 5. Pris gir 5, minus 1 for hver hele 20 kr man bommer. */
+const pts=(a,W)=>{const l=a.land===W.land?5:0,off=Math.abs(a.price-W.price),p=Math.max(0,5-Math.floor(off/20));return{l,p,off,sum:l+p}};
 
-let code='',D={},own={},my={ids:[],cur:null,host:false,watch:false},clients=[],demo=false,mode='',draft={},lastKey='';
+/* Live-synk over to åpne MQTT-tjenester samtidig, så det tåler at én er nede. */
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const ROOT='vinduellen-no/v3/eripla-nyttar/';
+const HOST=location.hash==='#vert',ROLE=HOST?'vert':'gjest';
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=x=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:1});
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('nv:'+ROLE+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('nv:'+ROLE+k,JSON.stringify(v))}catch{}};
+let D=get('D',{}),own=get('own',{}),my=get('my',{}),draft=get('draft',{}),edit=false,form=false,sure=false,last='',clients=[];
+const BLANK={run:'r1',phase:'start',i:0,extra:[]};
+const S=()=>({...BLANK,...D.state}),wines=()=>[...VINER,...S().extra];
+const people=()=>Object.entries(D).filter(([k,v])=>k.startsWith('p/')&&v.run===S().run).map(([,v])=>v).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+const me=()=>{const p=D['p/'+my.id];return p&&p.run===S().run?p:null};
+const ans=(w,id)=>{const a=D['a/'+w+'/'+id];return a&&a.run===S().run?a:null};
+const given=w=>people().map(p=>({p,a:ans(w,p.id)})).filter(x=>x.a);
+const mean=w=>{const g=given(w);return g.length?g.reduce((n,x)=>n+x.a.stars,0)/g.length:0};
+const shown=()=>{const s=S();return s.phase==='final'?wines().length:s.phase==='start'?0:s.i+(s.phase==='reveal'?1:0)};
+const table=()=>people().filter(p=>!p.know).map(p=>({p,n:wines().slice(0,shown()).reduce((n,W,w)=>{const a=ans(w,p.id);return n+(a?pts(a,W).sum:0)},0)})).sort((a,b)=>b.n-a.n);
 
-/* ---------- data og synk ---------- */
-const all=p=>Object.entries(D).filter(([k,v])=>k.startsWith(p)&&!v.del).map(([,v])=>v);
-const players=()=>all('p/').sort((a,b)=>a.pair-b.pair||(a.id<b.id?-1:1));
-const wine=id=>{const w=D['w/'+id];return w&&!w.del?w:null};
-const BLANK={phase:'lobby',i:0,order:[],seen:[],hist:[],late:false};
-const S=()=>({...BLANK,...D.state});
-const save=()=>{if(!demo){store.set('d:'+code,D);store.set('o:'+code,own);store.set('m:'+code,my);store.set('last',code)}};
-function send(c,k){if(c.connected)c.publish(ROOT+code+'/'+k,JSON.stringify(D[k]),{retain:true,qos:1})}
-function put(k,v){D[k]={...v,ts:Math.max(Date.now(),(D[k]?.ts||0)+1)};own[k]=1;save();clients.forEach(c=>send(c,k));render()}
-function take(k,txt){
-  if(!/^(state|p\/\w+|w\/\w+|a\/\w+\/\w+)$/.test(k)||txt.length>2000)return;
-  let v;try{v=JSON.parse(txt)}catch{return}
-  if(!v||typeof v!=='object'||!(v.ts>(D[k]?.ts||0)))return;
-  if(k==='state'&&!(Array.isArray(v.order)&&['lobby','taste','scores','reveal','final'].includes(v.phase)))return;
-  if(k==='state'&&v.host&&my.host&&v.host!==my.hid)my.host=false;
-  D[k]=v;save();if(k[0]==='w')tidy();render()}
-function connect(){
-  clients.forEach(c=>c.end(true));clients=[];
-  if(demo||!window.mqtt)return;
-  const room=code;
-  clients=BROKERS.map(u=>{
-    const c=mqtt.connect(u,{clientId:'vin'+rnd(12),keepalive:30,reconnectPeriod:2500,connectTimeout:8000});
-    c.on('connect',()=>{c.subscribe(ROOT+room+'/#',{qos:1});
-      /* vent til lagrede svar er lest inn, send så våre egne på nytt */
-      setTimeout(()=>{if(room===code)Object.keys(own).forEach(k=>D[k]&&send(c,k))},2000);render()});
-    c.on('message',(t,m)=>{if(room===code&&m.length)take(t.slice((ROOT+room+'/').length),m.toString())});
-    c.on('close',render);c.on('error',()=>{});return c})}
+const keep=()=>{set('D',D);set('own',own);set('my',my)};
+const send=(c,k)=>c.connected&&c.publish(ROOT+k,JSON.stringify(D[k]),{retain:true,qos:1});
+function put(k,v){D[k]={...v,run:v.run||S().run,ts:Math.max(Date.now(),(D[k]?.ts||0)+1)};own[k]=1;keep();clients.forEach(c=>send(c,k));render()}
+function take(k,t){if(!/^(state|p\/\w+|a\/\d+\/\w+)$/.test(k)||t.length>4000)return;let v;try{v=JSON.parse(t)}catch{return}
+  if(!v||!(v.ts>(D[k]?.ts||0)))return;
+  if(k==='state'&&!(['start','taste','reveal','final'].includes(v.phase)&&Array.isArray(v.extra)&&v.i>=0))return;
+  if(k[0]==='p'&&typeof v.name!=='string')return;if(k[0]==='a'&&!(v.stars>0&&v.stars<=5))return;
+  D[k]=v;if(k==='state')edit=false;keep();render()}
+if(window.mqtt)clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'nv'+rnd(),keepalive:30,reconnectPeriod:2500,connectTimeout:8000});
+  c.on('connect',()=>{c.subscribe(ROOT+'#',{qos:1});setTimeout(()=>Object.keys(own).forEach(k=>D[k]?.run===S().run&&send(c,k)),2000);net()});
+  c.on('message',(t,m)=>m.length&&take(t.slice(ROOT.length),m.toString()));c.on('close',net);c.on('error',()=>{});return c});
+function net(){$('net').textContent=clients.some(c=>c.connected)?'Tilkoblet'+(HOST?', du er vert':''):'Kobler til …'}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)clients.forEach(c=>{if(!c.connected)c.reconnect()})});
-function enter(c,host){code=c;D=store.get('d:'+c)||{};own=store.get('o:'+c)||{};my=store.get('m:'+c)||{ids:[],cur:null,host:false,watch:false};
-  if(host){my.host=true;my.hid=rnd(8)}mode='';draft={};
-  try{history.replaceState(null,'','#'+c)}catch{}
-  connect();if(host){VINER.forEach(w=>put('w/'+w.id,{...w,std:true}));put('state',{...BLANK,order:VINER.map(w=>w.id),host:my.hid})}else{save();render()}}
 
-/* ---------- regning ---------- */
-const answers=w=>players().map(p=>({p,a:D['a/'+w+'/'+p.id]})).filter(x=>x.a);
-const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-const counted=w=>answers(w).map(r=>+r.a.score);
-/* Vertene kjenner sine egne viner, og de som tar med en flaske kjenner den. De gir poeng, men gjetter ikke. */
-const knows=(p,W)=>!W||(W.std?!!p.know:p.pair===W.pair||p.id===W.reg);
-function pts(W,p,a){if(!a||knows(p,W))return null;
-  const off=a.price>0?Math.abs(a.price-W.price)/W.price:9;
-  const land=a.land&&a.land===W.land?2:0,drue=a.drue&&(a.drue===W.drue||a.drue===W.drue2)?2:0,pris=off<=.1?3:off<=.25?2:off<=.5?1:0;
-  return{land,drue,pris,sum:land+drue+pris}}
-const total=p=>S().seen.reduce((n,w)=>n+(pts(wine(w),p,D['a/'+w+'/'+p.id])?.sum||0),0);
+const bag=l=>`<svg class="b" viewBox="0 0 120 260" role="img" aria-label="Flaske i pose, merket ${E(l)}"><path d="M49 8h22v58H49z" fill="#1f3a2c"/><path d="M49 8h7v58h-7z" fill="#4d7a5f"/><path d="M47 4h26v24H47z" fill="#ff9fa5"/><path d="M47 4h7v24h-7z" fill="#ffd3d0"/><path d="M34 62q26 12 52 0l-6 26q28 14 28 50v122H12V138q0-36 28-50z" fill="#d9a878"/><path d="M80 88q28 14 28 50v122H84V138q0-30-14-48z" fill="#b57f50"/><path d="M34 62q26 12 52 0l-6 26q-20 8-40 0z" fill="#c4905f"/><path d="M38 84q22 9 44 0l1 7q-23 9-46 0z" fill="#8f1c42"/><path d="M26 150q-4 40 0 92M70 226l12 20" stroke="#efc79d" stroke-width="3" fill="none"/><rect x="30" y="140" width="60" height="66" rx="4" fill="#fff0ec"/><text x="60" y="190" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="48" fill="#430a22">${E(l)}</text></svg>`;
+const P='M12 1.8l3.1 6.5 7.1 1-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-1z';
+const stars=(v,on='#e6f56a',off='#7a2a4c')=>[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,v-i))*24;return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="${off}"/><path d="${P}" fill="${on}" style="clip-path:inset(0 ${(24-f)/24*100}% 0 0)"/></svg>`}).join('');
+const btn=(a,t,c='',x='')=>`<button type="button" class="${c}" data-act="${a}" ${x}>${t}</button>`;
+const lands=(n,v)=>LAND.map(l=>`<label><input type="radio" name="${n}" value="${l}" required${l===v?' checked':''}><span>${l}</span></label>`).join('');
+const link=()=>location.href.split('#')[0];
+const board=()=>`<ol>${table().map((x,i)=>`<li><b>${i+1}. ${E(x.p.name)}</b><span class="pt">${x.n} p</span></li>`).join('')}</ol>`;
 
-/* ---------- tegning ---------- */
-const bag=(l,o='')=>`<svg viewBox="0 0 120 260" role="img" aria-label="Flaske i pose, merket ${E(l)}" ${o}><path d="M49 8h22v58H49z" fill="#1f3a2c"/><path d="M49 8h7v58h-7z" fill="#4d7a5f"/><path d="M47 4h26v24H47z" fill="#ff9fa5"/><path d="M47 4h7v24h-7z" fill="#ffd3d0"/><path d="M34 62q26 12 52 0l-6 26q28 14 28 50v122H12V138q0-36 28-50z" fill="#d9a878"/><path d="M80 88q28 14 28 50v122H84V138q0-30-14-48z" fill="#b57f50"/><path d="M34 62q26 12 52 0l-6 26q-20 8-40 0z" fill="#c4905f"/><path d="M38 84q22 9 44 0l1 7q-23 9-46 0z" fill="#8f1c42"/><path d="M26 150q-4 40 0 92M70 226l12 20" stroke="#efc79d" stroke-width="3" fill="none"/><rect x="30" y="140" width="60" height="66" rx="4" fill="#fff0ec"/><text x="60" y="190" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="48" fill="#430a22">${E(l)}</text></svg>`;
-const opts=(a,v)=>'<option value="">Velg</option>'+a.map(x=>`<option${x===v?' selected':''}>${E(x)}</option>`).join('');
-const btn=(act,t,c='',x='')=>`<button type="button" class="${c}" data-act="${act}" ${x}>${t}</button>`;
-const bars=(rows)=>'<ul>'+rows.map(r=>`<li class="bar" style="--w:${Math.max(0,Math.min(100,r.v*10))}%"><span>${E(r.n)}</span><b>${num(r.v)}</b><i></i>${r.s?`<span class="small soft">${r.s}</span>`:''}</li>`).join('')+'</ul>';
-const url=()=>/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)?location.href.split('#')[0]+'#'+code:'';
-function qr(){const u=url();if(!u||!window.qrcode)return'';const q=qrcode(0,'M');q.addData(u);q.make();return`<div class="qr">${q.createSvgTag({scalable:true,margin:0})}</div>`}
-const me=()=>{const p=D['p/'+my.cur];return p&&!p.del?p:null};
-const letter=id=>L[S().order.indexOf(id)]||'?';
-const kr=x=>num(x,0)+' kr';
-const from=n=>players().filter(p=>p.pair===n).map(p=>p.name).join(' og ')||'par '+n;
-const facts=W=>[W.sted?W.sted+', '+W.land:W.land,W.druer||W.drue,kr(W.price)].map(E).join('<br>');
-const fixed=()=>{const s=S();return s.phase==='lobby'?-1:Math.max(s.i,...s.order.map((id,n)=>s.seen.includes(id)||answers(id).length?n:-1))};
-function list(){const s=S(),f=fixed(),m=me();return `<div><h2>Viner og rekkefølge</h2><p class="soft">Skriv bokstaven på posen. Bare du ser denne listen.</p></div><ul>${s.order.map((id,n)=>{const W=wine(id);if(!W)return'';const k=m?knows(m,W):true,q=`data-id="${E(id)}"`;return `<li style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px"><span class="big" style="font-size:28px">${L[n]}</span><div><b>${k?E(W.name):'Flaske fra '+E(from(W.pair))}</b><br><span class="small soft">${k?E(W.land)+', '+E(W.druer||W.drue)+', '+kr(W.price):'Hemmelig til den avsløres'}</span>${n>f?`<div class="row">${n>f+1?btn('up','Flytt opp','txt',q):''}${n<s.order.length-1?btn('down','Flytt ned','txt',q):''}${btn('delwine','Fjern','txt',q)}</div>`:''}</div></li>`}).join('')}</ul>${btn('addwine','Legg til en vin')}<div><h2>Når avsløres vinene?</h2></div><div class="two">${btn('late','Etter hver vin',s.late?'':'sel',`data-v="" aria-pressed="${!s.late}"`)}${btn('late','Alle til slutt',s.late?'sel':'',`data-v="1" aria-pressed="${s.late}"`)}</div>`}
+function view(){const s=S(),m=me(),W=wines(),w=s.i,n=w+1;
+ if(form&&HOST)return['add','<h1>Legg til en vin</h1><form data-form="add"><label for="xn">Navn<input class="in" id="xn" name="name" maxlength="60" required></label><fieldset><legend>Land</legend><div class="land">'+lands('land')+'</div></fieldset><label for="xp">Pris i kroner<input class="in" id="xp" name="price" type="number" inputmode="numeric" min="1" max="9999" required></label><button class="go">Legg til som siste vin</button></form>'+btn('cancel','Avbryt','txt'),''];
+ if(!m)return['name'+s.run,`<div class="pic">${W.slice(0,4).map((x,i)=>bag(i+1)).join('')}</div><h1>Nyttårsvinen</h1><p>Smak blindt, gi stjerner og gjett land og pris.</p><form data-form="name"><label for="nm">Hva heter du?<input class="in" id="nm" name="name" maxlength="20" autocomplete="given-name" value="${E(my.name||'')}" required></label><label class="chk" for="kn"><input type="checkbox" id="kn" name="know"${HOST?' checked':''}>Jeg vet hvilke viner det er, og gir bare stjerner</label><button class="go">Bli med</button></form>`,''];
+ const who=(f)=>`<div class="row">${people().map(p=>`<span class="tag ${f(p)?'on':''}">${E(p.name)}</span>`).join('')}</div>`;
+ if(s.phase==='start')return['start',HOST?`<h1>Hei, ${E(m.name)}</h1>${btn('copy','Kopier lenken til gjestene')}`:`<div class="pic">${bag('1')}</div><h1>Du er med, ${E(m.name)}</h1><p>Vin 1 dukker opp her når verten starter.</p>`,
+  `<div><h2>${people().length} er med</h2></div>${who(()=>1)}${HOST?serve():''}`];
+ if(s.phase==='taste'){const a=ans(w,m.id),g=given(w).length,live=`<h2>${g} av ${people().length} har svart</h2>${who(p=>ans(w,p.id))}`;
+  if(a&&!edit)return['wait'+w+a.ts,`<div class="pic">${bag(n)}</div><h1>Svaret er sendt</h1><p>Fasiten på vin ${n} kommer når verten viser den.</p>${btn('edit','Endre svaret')}`,live];
+  const d=draft[s.run+w]||a||{};
+  return['taste'+w+edit,`<h1>Vin ${n}</h1><form data-form="answer"><div style="display:grid;gap:8px"><b id="sl">Hvor god er den?</b><div class="star" id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}">${stars(d.stars||0)}</div><p class="soft" id="st" style="text-align:center">${d.stars?num(d.stars)+' av 5':'Trykk eller dra for stjerner'}</p></div>
+  ${m.know?'':`<fieldset><legend>Hvor er den fra?</legend><div class="land">${lands('land',d.land)}</div></fieldset><label for="pr">Hva kostet flasken?<output class="big kr" id="kr" for="pr">${d.price?d.price+' kr':'Dra for å tippe'}</output><input id="pr" name="price" type="range" min="100" max="700" step="10" value="${d.price||400}"><span class="row soft small" style="justify-content:space-between;font-weight:400"><span>100 kr</span><span>700 kr</span></span></label>`}<button class="go">Send svaret</button></form>`,live]}
+ if(s.phase==='reveal'){const X=W[w],g=given(w),q=g.filter(x=>!x.p.know).map(x=>({...x,r:pts(x.a,X)})).sort((a,b)=>b.r.sum-a.r.sum||a.r.off-b.r.off),near=Math.min(...q.map(x=>x.r.off));
+  return['reveal'+w,`<div class="win"><p>Vin ${n} var</p><h1 class="big">${E(X.name)}</h1><p><b>${E([X.sted,X.land].filter(Boolean).join(', '))}, ${num(X.price)} kr</b></p></div>`,
+  `<div><h2>${num(mean(w))} av 5 stjerner</h2></div><ol>${g.sort((a,b)=>b.a.stars-a.a.stars).map(x=>`<li><span>${E(x.p.name)}</span><span><span class="mini">${stars(x.a.stars)}</span> ${num(x.a.stars)}</span></li>`).join('')}</ol>${q.length?`<h2>Hvem gjettet best?</h2><ol>${q.map(x=>`<li><b>${E(x.p.name)}</b><span class="pt">+${x.r.sum}</span><span class="small soft">${E(x.a.land)}${x.r.l?' (riktig)':''}, ${num(x.a.price)} kr${x.r.off===near?' (nærmest på pris)':''}</span></li>`).join('')}</ol><p class="small soft">Riktig land gir 5 poeng. Pris gir inntil 5, og 1 mindre for hver 20 kr du bommer.</p><h2>Stillingen</h2>${board()}`:''}`]}
+ const r=W.map((X,i)=>({X,i,v:mean(i)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.X.price-b.X.price),t=table(),top=t.filter(x=>x.n===t[0].n&&x.n);
+ return['final',r.length?`<div class="win">${bag(r[0].i+1)}<p>Kveldens beste vin</p><h1 class="big">${E(r[0].X.name)}</h1><p><b>${num(r[0].v)} av 5 stjerner</b></p></div>`:'<h1>Ingen svar ennå</h1>',
+  `${top.length?`<div><p class="soft">Kveldens beste gjetter</p><h1>${top.map(x=>E(x.p.name)).join(' og ')}</h1></div>${board()}`:''}<h2>Vinene rangert</h2><ol>${r.map((x,k)=>`<li><b>${k+1}. ${E(x.X.name)}</b><span class="pt">${num(x.v)}</span><span class="small soft">Vin ${x.i+1}, ${E(x.X.land)}, ${num(x.X.price)} kr</span></li>`).join('')}</ol>${HOST?serve():''}`]}
+function serve(){const s=S(),from=s.phase==='start'?0:s.i+1;return`<div><h2>Din serveringsliste</h2><p class="soft">Skriv tallet på posen. Gjestene ser ikke listen.</p></div><ol>${wines().map((X,i)=>`<li><span><b>${i+1}.</b> ${E(X.name)}</span>${i>=VINER.length&&i>=from&&s.phase!=='final'?btn('drop','Fjern','txt',`data-i="${i-VINER.length}"`):'<span></span>'}</li>`).join('')}</ol><div class="row">${btn('add','Legg til en vin','txt')}${btn('reset',sure?'Trykk igjen: alle svar slettes':'Nullstill spillet','txt')}</div>`}
+function bar(){if(!HOST||!me()||form)return'';const s=S(),more=s.i+1<wines().length,g=given(s.i).length,n=people().length;
+ return'<div>'+({start:()=>btn('go','Start med vin 1','go'),taste:()=>btn('go',g<n?`Vis fasit (${g} av ${n} har svart)`:'Alle har svart. Vis fasit','go'),reveal:()=>btn('go',more?`Neste: vin ${s.i+2}`:'Vis sluttresultatet','go'),final:()=>more?btn('go',`Smak vin ${s.i+2}`,'go'):''})[s.phase]()+(s.phase==='start'?'':btn('back','Tilbake','txt'))+'</div>'}
+function draw(id,h){const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}}
+function render(){const v=view();if(v[0]!==last){last=v[0];$('view').innerHTML=v[1];$('msg').textContent='';scrollTo(0,0)}draw('live',v[2]);draw('host',bar());net()}
 
-/* Hver visning: [nøkkel, fast del, levende del]. Den faste delen tegnes bare om når nøkkelen endres, så skjema ikke mister fokus. */
-const V={
-home:()=>['home',`<div class="pic">${bag('A')}${bag('B')}${bag('C')}</div><h1>Vinduellen</h1><p>Smak blindt, gi poeng fra egen telefon og kår kveldens beste vin.</p>${btn('new','Lag nytt spill','go')}
-<form data-form="join"><label for="code">Har du fått en kode?<input id="code" name="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5 tegn" required></label><button>Bli med</button></form>
-<div class="row">${store.get('last')?btn('resume','Fortsett spill '+E(store.get('last')),'txt'):''}${btn('demo','Prøv med eksempelgjester','txt')}</div>`],
-name:()=>['name',`<h1>Hvem er du?</h1><form data-form="name"><label for="nm">Fornavn<input id="nm" name="name" maxlength="20" autocomplete="given-name" required></label>
-<label for="pr">Hvilket par er du i?<select id="pr" name="pair" required><option value="">Velg</option>${[1,2,3,4,5,6].map(n=>`<option value="Par ${n}">Par ${n}</option>`).join('')}</select></label><label for="kn" style="grid-template-columns:28px minmax(0,1fr);align-items:center;font-weight:400"><input id="kn" name="know" type="checkbox" style="min-height:26px;accent-color:var(--hit)"${my.host&&!my.ids.length?' checked':''}>Jeg er vert og vet hvilke viner som serveres</label><button class="go">Bli med</button></form>${btn('watch','Bare vis spillet på en skjerm','txt')}`,
-  !D.state?'<p class="small soft">Fant ikke spillet ennå. Sjekk koden om dette blir stående.</p>':players().length?`<div class="row">${players().map(p=>`<span class="tag">${E(p.name)}, par ${E(p.pair)}</span>`).join('')}</div>`:''],
-wine:()=>['wine',`<h1>Legg til en vin</h1><p>Den legges sist i rekken. Navnet holdes skjult til vinen avsløres.</p><form data-form="wine"><label for="wn">Navn på vinen<input id="wn" name="name" maxlength="60" required></label><div class="two"><label for="wl">Land<select id="wl" name="land" required>${opts(LAND)}</select></label><label for="wd">Drue<select id="wd" name="drue" required>${opts(DRUE)}</select></label></div><label for="wp">Pris i kroner<input id="wp" name="price" type="number" inputmode="numeric" min="1" max="99999" required></label>${my.host?`<label for="wb">Hvem tok den med?<select id="wb" name="pair" required><option value="">Velg</option>${[...new Set(players().map(p=>p.pair))].map(n=>`<option value="${n}">${E(from(n))}</option>`).join('')}</select></label>`:''}<button class="go">Legg til vinen</button></form>${btn('back','Avbryt','txt')}`],
-lobby:()=>['lobby'+my.cur+my.host,`<div><p class="soft">Spillkode</p><div class="big code">${E(code)}</div></div>${qr()}${url()?btn('copy','Kopier lenke til gjestene'):''}`,
-  (()=>{const m=me(),mine=m?all('w/').filter(w=>!w.std&&w.pair===m.pair):[];
-  return `<div><h2>${players().length} rundt bordet</h2></div><div class="row">${players().map(p=>`<span class="tag on">${E(p.name)}</span>`).join('')}</div>${my.host?list():`<p>Smakingen starter når verten er klar.</p>${mine.map(w=>`<div><h2>Flasken deres er ${letter(w.id)}</h2><p class="soft">${E(w.name)}. Skriv bokstaven på posen.</p></div>`).join('')}${m?btn('addwine','Vi har med en egen vin'):''}`}`})()],
-list:()=>['list','',list()+btn('back','Tilbake til spillet')],
-taste:()=>{const s=S(),id=s.order[s.i],m=me(),a=m&&D['a/'+id+'/'+m.id],edit=mode==='edit',l=letter(id),W=wine(id);
-  const live=(()=>{const n=players(),d=n.filter(p=>D['a/'+id+'/'+p.id]);return`<div><h2>${d.length} av ${n.length} har svart</h2></div><div class="row">${n.map(p=>`<span class="tag ${d.includes(p)?'on':''}">${E(p.name)}</span>`).join('')}</div>`})();
-  if(!m||(a&&!edit))return['wait'+id+my.cur+(a?.ts||''),`<div class="pic">${bag(l)}</div><h1>Vin ${l}</h1>${a?`<p>Du ga den ${num(a.score)}. ${s.late?'Alt avsløres når siste vin er smakt.':'Svarene vises når verten avslører.'}</p>${btn('edit','Endre svaret')}`:'<p>Alle smaker og svarer på egen telefon.</p>'}`,live];
-  const f=draft[id+m.id]||a||{score:5},mine=W&&knows(m,W);
-  return['taste'+id+my.cur+edit,`<div><p class="soft">Vin ${s.i+1} av ${s.order.length}, ${E(m.name)} svarer</p><h1>Vin ${l}</h1></div><form data-form="answer"><label for="sc">Hvor god er den?<output class="big score" id="out" for="sc">${num(f.score)}</output><input id="sc" name="score" type="range" min="1" max="10" step="0.5" value="${E(f.score)}"></label>
-  ${mine?'<p>Du kjenner denne vinen, så du gir bare poeng og beskriver den.</p>':`<div class="two"><label for="al">Land<select id="al" name="land">${opts(LAND,f.land)}</select></label><label for="ad">Drue<select id="ad" name="drue">${opts(DRUE,f.drue)}</select></label></div><label for="ap">Hva kostet den, i kroner?<input id="ap" name="price" type="number" inputmode="numeric" min="1" max="99999" value="${E(f.price||'')}"></label>`}
-  <label for="aw">Beskriv den med ett ord<input id="aw" name="word" maxlength="30" value="${E(f.word||'')}"></label><button class="go">Send svaret</button></form>`,live]},
-scores:()=>{const s=S(),id=s.order[s.i],x=answers(id).sort((a,b)=>b.a.score-a.a.score);return['scores'+id,`<h1>Vin ${letter(id)} fikk ${num(mean(counted(id)))}</h1>`,x.length?bars(x.map(({p,a})=>({n:p.name,v:a.score,s:[a.word&&'«'+E(a.word)+'»',a.land&&E(a.land),a.drue&&E(a.drue),a.price&&kr(a.price)].filter(Boolean).join(', ')}))):'<p>Ingen har svart ennå.</p>']},
-reveal:()=>{const s=S(),id=s.order[s.i],W=wine(id)||{name:'Ukjent vin',price:1},x=answers(id).map(r=>({...r,g:pts(W,r.p,r.a)})).filter(r=>r.g).sort((a,b)=>b.g.sum-a.g.sum);
-  return['reveal'+id,`<div class="win"><p>Vin ${letter(id)} var</p><p class="big">${E(W.name)}</p><p>${facts(W)}</p>${W.std?'':`<p>Tatt med av ${E(from(W.pair))}</p>`}</div>`,
-  `<h2>Hvem gjettet best?</h2><ul>${x.map(r=>`<li><b>${E(r.p.name)}</b>: <span class="hit">${r.g.sum} poeng</span><br><span class="small soft">${[r.g.land&&'riktig land',r.g.drue&&'riktig drue',r.a.price>0&&`tippet ${kr(r.a.price)}`].filter(Boolean).join(', ')||'ingen treff'}</span></li>`).join('')}</ul><p class="small soft">Land gir 2, drue 2, og pris inntil 3 poeng. Totalt så langt: ${players().filter(p=>!p.know).sort((a,b)=>total(b)-total(a)).slice(0,3).map(p=>E(p.name)+' '+total(p)).join(', ')}.</p>`]},
-final:()=>{const s=S(),r=s.order.map(id=>({id,W:wine(id),c:counted(id)})).filter(x=>x.W&&x.c.length).map(x=>({...x,v:mean(x.c),d:Math.max(...x.c)-Math.min(...x.c)})).sort((a,b)=>b.v-a.v||a.W.price-b.W.price);
-  if(!r.length)return['final0','<h1>Ingen poeng ennå</h1>'];
-  const best=(a,f)=>a.slice().sort((x,y)=>f(y)-f(x))[0],P=players(),names=a=>a.map(p=>E(p.name)).join(' og ');
-  const value=best(r,x=>x.v/x.W.price),split=best(r,x=>x.d),G=P.filter(p=>s.order.some(w=>pts(wine(w),p,D['a/'+w+'/'+p.id]))),top=Math.max(0,...G.map(total)),nose=G.filter(p=>total(p)===top);
-  const given=P.map(p=>({p,a:s.order.map(w=>D['a/'+w+'/'+p.id]?.score).filter(v=>v!=null)})).filter(x=>x.a.length),strict=best(given,x=>-mean(x.a));
-  const pairs=[...new Set(P.map(p=>p.pair))].map(n=>P.filter(p=>p.pair===n)).filter(a=>a.length===2).map(a=>({a,d:s.order.map(w=>[D['a/'+w+'/'+a[0].id],D['a/'+w+'/'+a[1].id]]).filter(q=>q[0]&&q[1]).map(q=>Math.abs(q[0].score-q[1].score))})).filter(x=>x.d.length),sync=best(pairs,x=>-mean(x.d)),apart=best(pairs,x=>mean(x.d));
-  const aw=(t,b,n)=>`<div><dt>${t}</dt><dd><span class="big">${b}</span>${n}</dd></div>`,w=r[0];
-  return['final',`<div class="win">${bag(letter(w.id))}<p>Kveldens beste vin</p><h1 class="big">${E(w.W.name)}</h1><p>${num(w.v)} i snitt<br>${facts(w.W)}</p></div>`,
-  `<h2>Alle vinene</h2>${bars(r.map(x=>({n:letter(x.id)+'. '+x.W.name,v:x.v,s:kr(x.W.price)})))}<h2>Kveldens priser</h2><dl>${top?aw('Beste nese',names(nose),top+' poeng for gjetting'):''}${aw('Mest for pengene',E(value.W.name),num(value.v)+' i snitt til '+kr(value.W.price))}${split.d>0?aw('Mest omstridt',E(split.W.name),num(split.d)+' poeng mellom høyeste og laveste'):''}${strict?aw('Strengeste dommer',E(strict.p.name),'Ga '+num(mean(strict.a))+' i snitt'):''}${sync?aw('Mest samstemte par',names(sync.a),num(mean(sync.d))+' poeng fra hverandre i snitt'):''}${pairs.length>1&&apart!==sync?aw('Bør snakke sammen',names(apart.a),num(mean(apart.d))+' poeng fra hverandre i snitt'):''}</dl>`]}
-};
-/* Neste steg: [fase, indeks, knappetekst] */
-function next(){const s=S(),id=s.order[s.i],un=s.order.map((x,n)=>n).filter(n=>!s.seen.includes(s.order[n])),has=n=>answers(s.order[n]).length;
-  if(s.phase==='lobby')return['taste',0,'Start med vin A'];
-  if(s.phase==='scores')return['reveal',s.i,'Avslør vinen'];
-  if(s.phase==='taste'){if(!s.late)return['scores',s.i,'Vis alles poeng'];
-    const n=un.find(n=>n>s.i&&!has(n));if(n!=null)return['taste',n,'Neste: vin '+L[n]];
-    return['scores',un[0]??s.i,'Start avsløringen']}
-  if(!un.length)return s.phase==='final'?null:['final',s.i,'Kår kveldens vinner'];
-  return has(un[0])?['scores',un[0],'Neste: poengene til vin '+L[un[0]]]:['taste',un[0],'Neste: smak vin '+L[un[0]]]}
-function hostBar(){const s=S();if(!my.host||mode||(!me()&&!my.watch))return'';
-  const n=s.order.length?next():null;return`<div>${n?btn('next',n[2],'go'):s.phase==='lobby'?btn('x','Legg til en vin først','go','disabled'):''}${s.hist.length?btn('prev','Tilbake','txt'):''}${s.phase==='final'&&!demo?btn('wipe','Slett spillet fra nettet','txt'):''}</div>`}
-/* Verten eier rekkefølgen: nye viner legges sist, fjernede tas ut. */
-function tidy(){if(!my.host||!D.state)return;const s=S(),keep=s.order.filter(wine),add=all('w/').map(w=>w.id).filter(id=>!s.order.includes(id));
-  if(add.length||keep.length!==s.order.length)put('state',{...s,order:[...keep,...add]})}
-function render(){
-  const inn=code&&(me()||my.watch),v=!code?V.home():mode==='name'||!inn?V.name():mode==='wine'?V.wine():mode==='list'&&my.host?V.list():V[S().phase]();
-  if(v[0]!==lastKey){$('view').innerHTML=v[1];lastKey=v[0];$('msg').textContent='';scrollTo(0,0)}
-  if(v[0]==='name')for(const o of $('pr').options)if(o.value){const w=players().filter(p=>'Par '+p.pair===o.value).map(p=>p.name).join(' og ');o.textContent=o.value+(w?': '+w:'')}
-  const l=v[2]||'';if($('live')._h!==l){$('live').innerHTML=l;$('live')._h=l}
-  const h=code?hostBar():'';if($('host')._h!==h){$('host').innerHTML=h;$('host')._h=h}
-  const on=clients.some(c=>c.connected),mine=my.ids.map(i=>D['p/'+i]).filter(p=>p&&!p.del);
-  const t=code?`<span>${E(code)}, ${demo?'eksempel':on?'live':'<b class="hit">kobler til …</b>'}</span><span class="row">${mine.length>1?`<select id="who" aria-label="Hvem svarer" style="min-height:44px;width:auto;padding:4px 10px">${mine.map(p=>`<option value="${E(p.id)}"${p.id===my.cur?' selected':''}>${E(p.name)}</option>`).join('')}</select>`:''}${btn('menu','Meny','txt')}</span>`:'';
-  if($('top')._h!==t){$('top').innerHTML=t;$('top')._h=t}
-  if(!$('top').nextElementSibling.matches('main')&&!code)$('menu')?.remove()}
-
-/* ---------- handlinger ---------- */
-function move(id,d){const s=S(),o=s.order.slice(),n=o.indexOf(id);[o[n],o[n+d]]=[o[n+d],o[n]];put('state',{...s,order:o})}
+const go=(phase,i)=>put('state',{...S(),phase,i});
 const A={
- new(){enter(rnd(5),true)},resume(){enter(store.get('last'))},
- watch(){my.watch=true;save();render()},
- addwine(){mode='wine';render()},back(){mode='';render()},
- delwine(b){put('w/'+b.dataset.id,{del:true});tidy();render()},
- up(b){move(b.dataset.id,-1)},down(b){move(b.dataset.id,1)},
- late(b){put('state',{...S(),late:!!b.dataset.v})},
- list(){mode='list';render()},
- edit(){mode='edit';render()},
- next(){const s=S(),[ph,i]=next();mode='';put('state',{...s,phase:ph,i,hist:[...s.hist,[s.phase,s.i]].slice(-60),seen:ph==='reveal'?[...new Set([...s.seen,s.order[i]])]:s.seen});if(demo&&ph==='taste')bots()},
- prev(){const s=S(),h=s.hist.slice(),[ph,i]=h.pop();mode='';put('state',{...s,phase:ph,i,hist:h,seen:s.phase==='reveal'?s.seen.filter(x=>x!==s.order[s.i]):s.seen})},
- async copy(){try{await navigator.clipboard.writeText(url());$('msg').textContent='Lenken er kopiert.'}catch{$('msg').textContent=url()}},
- menu(){const o=$('menu');if(o)return o.remove();$('top').insertAdjacentHTML('afterend',`<div id="menu" class="row" style="background:var(--up);padding:8px 18px">${my.host?btn('list','Viner og rekkefølge','txt'):''}${me()?btn('addwine','Legg til en vin','txt'):''}${btn('person','Legg til en person på denne telefonen','txt')}${my.host?'':btn('host','Ta over som vert','txt')}${me()?btn('gone','Fjern meg fra spillet','txt'):''}${btn('leave','Til forsiden','txt')}</div>`)},
- person(){mode='name';render()},
- host(){my.host=true;my.hid=rnd(8);put('state',{...S(),host:my.hid})},
- gone(){const id=my.cur;my.ids=my.ids.filter(x=>x!==id);my.cur=my.ids[0]||null;put('p/'+id,{del:true})},
- leave(){clients.forEach(c=>c.end(true));clients=[];code='';demo=false;D={};mode='';try{history.replaceState(null,'',location.href.split('#')[0])}catch{}render()},
- wipe(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Trykk igjen for å slette for alle';return}
-  clients.forEach(c=>c.connected&&Object.keys(D).forEach(k=>c.publish(ROOT+code+'/'+k,'',{retain:true,qos:1})));own={};save();b.textContent='Slettet fra nettet';b.disabled=true},
- demo(){demo=true;code='DEMO';own={};my={ids:['x0','x2'],cur:'x0',host:true,hid:'x',watch:false};D={state:{...BLANK,order:['v0','v1','v2'],ts:1}};
-  ['Deg (vert)','Ida (vert)','Jonas (gjest)','Nora','Emil','Sara','Lars','Maja'].forEach((n,i)=>D['p/x'+i]={id:'x'+i,name:n,pair:1+(i>>1),know:i<2,ts:1});
-  [['Eksempel Riesling','Tyskland','Riesling',199],['Eksempel Bourgogne','Frankrike','Pinot noir',349],['Eksempel Barolo','Italia','Nebbiolo',389]].forEach((w,i)=>D['w/v'+i]={id:'v'+i,name:w[0],land:w[1],drue:w[2],price:w[3],std:true,ts:1});render()}
-};
-function bots(){const s=S(),id=s.order[s.i],W=wine(id),r=a=>a[Math.floor(Math.random()*a.length)];players().filter(p=>!my.ids.includes(p.id)).forEach((p,n)=>setTimeout(()=>{if(demo&&!D['a/'+id+'/'+p.id])put('a/'+id+'/'+p.id,{score:4+Math.floor(Math.random()*13)/2,land:Math.random()<.4?W.land:r(LAND),drue:Math.random()<.3?W.drue:r(DRUE),price:Math.round(W.price*(.5+Math.random())),word:r(['Lær','Kirsebær','Stram','Rund','Jordbær','Fjøs'])})},700*(n+1)))}
+ go(){const s=S(),more=s.i+1<wines().length;edit=false;s.phase==='start'?go('taste',0):s.phase==='taste'?go('reveal',s.i):more?go('taste',s.i+1):go('final',s.i)},
+ back(){const s=S();s.phase==='final'?go('reveal',s.i):s.phase==='reveal'?go('taste',s.i):s.i?go('reveal',s.i-1):go('start',0)},
+ edit(){edit=true;render()},add(){form=true;render()},cancel(){form=false;render()},
+ drop(b){put('state',{...S(),extra:S().extra.filter((x,i)=>i!=b.dataset.i)})},
+ reset(){if(!sure){sure=true;render();setTimeout(()=>{sure=false;render()},4000);return}sure=false;
+  clients.forEach(c=>c.connected&&Object.keys(D).forEach(k=>k!=='state'&&c.publish(ROOT+k,'',{retain:true,qos:1})));
+  D={state:D.state||{}};own={};draft={};put('state',{...BLANK,run:rnd()})},
+ async copy(){try{await navigator.clipboard.writeText(link());$('msg').textContent='Lenken er kopiert. Lim den inn i gruppechatten.'}catch{$('msg').textContent=link()}}};
 const F={
- join(f){const c=f.code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){$('msg').textContent='Koden har fem tegn.';return}enter(c)},
- name(f){const id=rnd(10),n=f.name.trim();if(!n)return;my.ids.push(id);my.cur=id;my.watch=false;mode='';put('p/'+id,{id,name:n,pair:+f.pair.slice(4),know:!!f.know})},
- wine(f){const id=rnd(8);mode='';put('w/'+id,{id,name:f.name.trim(),land:f.land,drue:f.drue,price:+f.price,pair:+f.pair||me().pair,reg:my.cur});tidy();render()},
- answer(f){const s=S(),id=s.order[s.i];if(s.phase!=='taste')return;mode='';delete draft[id+my.cur];put('a/'+id+'/'+my.cur,{score:+f.score,land:f.land||'',drue:f.drue||'',price:+f.price||0,word:(f.word||'').trim()})}
-};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act!=='menu')$('menu')?.remove();A[b.dataset.act](b)});
-document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.form]?.(Object.fromEntries(new FormData(e.target)))});
-document.addEventListener('input',e=>{if(e.target.id==='who'){my.cur=e.target.value;mode='';save();render();return}
-  const f=e.target.closest('[data-form=answer]');if(!f)return;const d=Object.fromEntries(new FormData(f)),s=S();draft[s.order[s.i]+my.cur]=d;$('out').textContent=num(d.score)});
-const fromHash=()=>{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(h)&&h!==code){demo=false;enter(h)}};
-addEventListener('hashchange',fromHash);fromHash();render();
+ name(f){const n=f.name.trim();if(!n)return;my={id:my.run===S().run&&my.id||rnd(),run:S().run,name:n};put('p/'+my.id,{id:my.id,name:n,know:!!f.know})},
+ add(f){form=false;put('state',{...S(),extra:[...S().extra,{name:f.name.trim(),land:f.land,price:+f.price}]})},
+ answer(){const s=S(),m=me(),d=draft[s.run+s.i]||ans(s.i,m.id)||{};if(s.phase!=='taste')return;
+  if(!d.stars)return say('Gi vinen stjerner først.');if(!m.know&&!d.price)return say('Dra i prisen først.');
+  edit=false;put('a/'+s.i+'/'+m.id,m.know?{stars:d.stars}:{stars:d.stars,land:d.land,price:d.price})}};
+const say=t=>{$('msg').textContent=t;$('msg').scrollIntoView({block:'center'})};
+function upd(x){const s=S(),k=s.run+s.i,a=ans(s.i,my.id)||{};draft[k]={stars:a.stars,land:a.land,price:a.price,...draft[k],...x};set('draft',draft);$('msg').textContent=''}
+function star(v){v=Math.max(.5,Math.min(5,v));upd({stars:v});const e=$('star');e.innerHTML=stars(v);e.setAttribute('aria-valuenow',v);$('st').textContent=num(v)+' av 5'}
+const at=e=>{const r=$('star').getBoundingClientRect();star(Math.ceil((e.clientX-r.left)/r.width*10)/2)};
+let drag=false;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#star')){drag=true;at(e)}});
+document.addEventListener('pointermove',e=>{if(drag&&$('star'))at(e)});
+for(const x of['pointerup','pointercancel'])document.addEventListener(x,()=>drag=false);
+document.addEventListener('keydown',e=>{if(e.target.id!=='star')return;const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(d){e.preventDefault();star(+$('star').getAttribute('aria-valuenow')+d)}});
+document.addEventListener('input',e=>{if(!e.target.closest('[data-form=answer]'))return;if(e.target.id==='pr'){upd({price:+e.target.value});$('kr').textContent=e.target.value+' kr'}else if(e.target.name==='land')upd({land:e.target.value})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b)});
+document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.form](Object.fromEntries(new FormData(e.target)))});
+addEventListener('hashchange',()=>location.reload());
+render();
 }</script></body></html>
