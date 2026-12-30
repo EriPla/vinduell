@@ -51,11 +51,13 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:
 #host>div{max-width:484px;margin:auto;display:grid;gap:2px;justify-items:center;pointer-events:auto}
 #net{padding:12px 18px 0;font-size:14px;color:var(--soft);text-align:center}#msg{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);background:#fff3ef;color:#33061a;font-weight:600;border-radius:22px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px -10px #000;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.qr{justify-items:center;text-align:center}.qr div{background:#fff;padding:16px;border-radius:22px;width:min(230px,70vw)}.qr svg{display:block;width:100%;height:auto}
 </style></head><body>
 <div id="net" role="status">Kobler til …</div>
 <main><div id="view"></div><div id="live"></div><p id="msg" role="status"></p></main>
 <div id="host"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>{
 /* Kveldens viner i serveringsrekkefølge. */
 const VINER=[
@@ -106,6 +108,7 @@ const stars=(v,on='#e6f56a',off='rgba(255,214,212,.17)')=>[0,1,2,3,4].map(i=>{co
 const btn=(a,t,c='',x='')=>`<button type="button" class="${c}" data-act="${a}" ${x}>${t}</button>`;
 const lands=(n,v)=>LAND.map(l=>`<label><input type="radio" name="${n}" value="${l}" required${l===v?' checked':''}><span>${l}</span></label>`).join('');
 const link=()=>location.href.split('#')[0];
+function qr(){if(!HOST||!window.qrcode)return'';const q=qrcode(0,'M');q.addData(link());q.make();return`<div class="card qr"><div>${q.createSvgTag({scalable:true,margin:0})}</div><p class="soft small">Skann med kameraet for å bli med</p></div>`}
 const board=()=>`<ol>${table().map((x,i)=>`<li><b>${i+1}. ${E(x.p.name)}</b><span class="pt">${x.n} p</span></li>`).join('')}</ol>`;
 
 /* Skjemaet for ett svar. Brukes både av gjesten selv og av verten når noe skal rettes. */
@@ -121,10 +124,10 @@ function fixer(){const s=S(),p=fix.id&&D['p/'+fix.id];
 const fixbtn=()=>HOST?btn('fix','Rett navn eller svar','txt'):'';
 function view(){const s=S(),m=me(),W=wines(),w=s.i,n=w+1;
  if(form&&HOST)return['add','<div class="head"><h1>Legg til en vin</h1></div><form data-form="add"><div class="card"><label for="xn">Navn<input class="in" id="xn" name="name" maxlength="60" required></label><label for="xp">Pris i kroner<input class="in" id="xp" name="price" type="number" inputmode="numeric" min="1" max="9999" required></label></div><fieldset class="card"><legend style="float:left;margin:0">Land</legend><div class="land">'+lands('land')+'</div></fieldset><button class="go">Legg til som siste vin</button></form>'+btn('cancel','Avbryt','txt'),''];
- if(!m)return['name'+s.run,`<div class="pic">${W.slice(0,4).map((x,i)=>bag(i+1)).join('')}</div><div class="head"><h1>Nyttårsvinen</h1><p class="soft">Smak blindt, gi stjerner og gjett land og pris.</p></div><form data-form="name" class="card"><label for="nm">Hva heter du?<input class="in" id="nm" name="name" maxlength="20" autocomplete="given-name" value="${E(my.name||'')}" required></label><label class="chk" for="kn"><input type="checkbox" id="kn" name="know"${HOST?' checked':''}>Jeg vet hvilke viner det er, og gir bare stjerner</label><button class="go">Bli med</button></form>`,''];
+ if(!m)return['name'+s.run,`<div class="pic">${W.slice(0,4).map((x,i)=>bag(i+1)).join('')}</div><div class="head"><h1>Nyttårsvinen</h1><p class="soft">Smak blindt, gi stjerner og gjett land og pris.</p></div><form data-form="name" class="card"><label for="nm">Hva heter du?<input class="in" id="nm" name="name" maxlength="20" autocomplete="given-name" value="${E(my.name||'')}" required></label><label class="chk" for="kn"><input type="checkbox" id="kn" name="know"${HOST?' checked':''}>Jeg vet hvilke viner det er, og gir bare stjerner</label><button class="go">Bli med</button></form>${qr()}`,''];
  if(fix&&HOST)return fixer();
  const who=f=>`<div class="row mid">${people().map(p=>`<span class="tag ${f(p)?'on':''}">${E(p.name)}</span>`).join('')}</div>`;
- if(s.phase==='start')return['start',HOST?`<div class="head"><h1>Hei, ${E(m.name)}</h1></div>${btn('copy','Kopier lenken til gjestene')}`:`<div class="pic">${bag('1')}</div><div class="head"><h1>Velkommen, ${E(m.name)}</h1><p class="soft">Vin 1 dukker opp her når verten starter.</p></div>`,
+ if(s.phase==='start')return['start',HOST?`<div class="head"><h1>Hei, ${E(m.name)}</h1></div>${qr()}${btn('copy','Kopier lenken til gjestene')}`:`<div class="pic">${bag('1')}</div><div class="head"><h1>Velkommen, ${E(m.name)}</h1><p class="soft">Vin 1 dukker opp her når verten starter.</p></div>`,
   `<div class="card" style="text-align:center"><h2>${people().length} rundt bordet</h2>${who(()=>1)}${fixbtn()}</div>${HOST?serve():''}`];
  if(s.phase==='taste'){const a=ans(w,m.id),g=given(w).length,live=`<div class="card" style="text-align:center"><h2>${g} av ${people().length} har svart</h2>${who(p=>ans(w,p.id))}${fixbtn()}</div>`;
   if(a&&!edit)return['wait'+w+a.ts,`<div class="pic">${bag(n)}</div><div class="head"><h1>Svaret er sendt</h1><p class="soft">Fasiten på vin ${n} kommer når verten viser den.</p></div>${btn('edit','Endre svaret mitt')}`,live];
