@@ -3,43 +3,53 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nyttårsvinen</title>
 <meta name="claude:search" content="Et enkelt live blindsmakingsspill for vin på norsk. Gjestene skriver navnet sitt, gir hver vin stjerner og gjetter land og pris fra egen telefon. Verten viser fasit etter hver vin, og til slutt kåres beste vin og beste gjetter.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#430a22;--deep:#2e0517;--up:#64173a;--ink:#fff0ec;--soft:#f0b9bd;--rose:#ff9fa5;--hit:#e6f56a}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:40px}h2{font-size:26px}p{margin:0}
-main{max-width:540px;margin:auto;padding:20px 18px 170px;display:grid;gap:24px}
-#view,#live{display:grid;gap:24px}#live:empty,#host:empty,#msg:empty{display:none}
-button,input,select{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--up);cursor:pointer;font-weight:600}
-.go{background:var(--hit);color:#2e0517;font-weight:800;width:100%;min-height:54px}
-.txt{background:none;text-decoration:underline;padding:6px;min-height:44px;color:var(--soft)}
-button:disabled{opacity:.45}
-:focus-visible{outline:3px solid var(--hit);outline-offset:3px}
-form{display:grid;gap:26px}label,fieldset{display:grid;gap:8px;font-weight:600;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px}
-.in{width:100%;min-height:52px;border-radius:12px;border:2px solid #8c3355;background:var(--deep);padding:8px 14px;font-weight:400}
-.chk{grid-template-columns:28px minmax(0,1fr);align-items:center;font-weight:400}.chk input{width:22px;height:22px;accent-color:var(--hit)}
+:root{color-scheme:dark;--bg:#3a081d;--deep:#26030f;--ink:#fff3ef;--soft:#e3b1b6;--rose:#ffb3b5;--hit:#ecf58c;--card:rgba(255,222,220,.065);--line:rgba(255,214,212,.16);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--deep)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 620px at 50% -80px,#7a1c42 0,#4a0d27 46%,transparent 100%) no-repeat,linear-gradient(#3a081d,#26030f);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:46px;letter-spacing:-.01em}h2{font-size:29px}p{margin:0}b{font-weight:600}
+main{max-width:520px;margin:auto;padding:14px 18px 190px;display:grid;gap:18px}
+#view,#live{display:grid;gap:18px;align-content:start}#view>*{animation:in .5s var(--ease) both}#live:empty,#host:empty,#msg:empty{display:none}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 20px;display:grid;gap:14px}
+.head{text-align:center;display:grid;gap:8px;padding:12px 6px 6px}
+button,input{font:inherit;color:inherit}
+button{min-height:50px;border:1px solid var(--line);border-radius:99px;padding:10px 22px;background:var(--card);cursor:pointer;font-weight:600;transition:transform .2s var(--ease),background .2s}
+button:active{transform:scale(.97)}
+.go{background:linear-gradient(#f4fab0,#e2ec78);color:#33061a;border:0;font-weight:700;width:100%;min-height:58px;box-shadow:0 10px 30px -12px rgba(236,245,140,.5)}
+.go.sure{background:var(--rose)}
+.txt{background:none;border:0;padding:6px 12px;min-height:44px;color:var(--soft);font-weight:500}
+:focus-visible{outline:2px solid var(--hit);outline-offset:3px}
+form{display:grid;gap:18px}label,fieldset{display:grid;gap:10px;font-weight:600;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:12px}
+.in{width:100%;min-height:56px;border-radius:99px;border:1px solid var(--line);background:rgba(20,0,8,.35);padding:8px 22px;font-weight:400}
+.chk{grid-template-columns:26px minmax(0,1fr);align-items:center;font-weight:400;font-size:15px;color:var(--soft);padding-inline:6px}.chk input{width:22px;height:22px;accent-color:var(--hit)}
 .soft{color:var(--soft)}.small{font-size:15px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tag{background:var(--up);border-radius:99px;padding:6px 13px;font-size:15px}.tag.on{background:var(--rose);color:#2e0517;font-weight:600}
-.pic{background:var(--deep);margin:-20px calc(50% - 50vw) 0;display:flex;justify-content:center;gap:4px;padding:24px 0 0;overflow:hidden}
-.pic svg{height:min(230px,32vh);display:block}
-.star{display:flex;touch-action:none;cursor:pointer;width:100%;max-width:340px;margin:auto}.star svg{flex:1;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mid{justify-content:center}
+.tag{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;color:var(--soft);transition:background .3s}.tag.on{background:var(--rose);border-color:transparent;color:#33061a;font-weight:600}
+button.tag{min-height:44px;padding-inline:18px;font-size:16px}
+.pic{display:flex;justify-content:center;gap:10px;padding:14px 0 0;background:radial-gradient(closest-side,rgba(255,160,165,.24),transparent)}
+.pic svg{height:min(220px,30vh);display:block;filter:none}
+.star{display:flex;gap:4px;touch-action:none;cursor:pointer;width:100%;max-width:330px;margin:auto;border-radius:20px}.star svg{flex:1;height:auto}
 .land{display:flex;flex-wrap:wrap;gap:8px}.land label{position:relative;display:block}.land input{position:absolute;opacity:0;inset:0}
-.land span{display:block;padding:10px 15px;border-radius:12px;background:var(--up);font-weight:600}
-.land input:checked+span{background:var(--rose);color:#2e0517}.land input:focus-visible+span{outline:3px solid var(--hit)}
-input[type=range]{width:100%;height:44px;accent-color:var(--hit);margin:0}
-.kr{font-size:44px;text-align:center;color:var(--hit)}
-.win{background:var(--hit);color:#2e0517;margin:-20px calc(50% - 50vw) 0;padding:26px 18px;text-align:center;display:grid;gap:6px;justify-items:center}
-.win svg.b{height:180px}.win .big{font-size:34px}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}li>.small{grid-column:1/-1}
-.pt{color:var(--hit);font-weight:800;font-size:20px}.mini{display:inline-flex;width:100px;vertical-align:middle}.mini svg{flex:1}
-#host{position:fixed;inset:auto 0 0;background:var(--deep);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
-#host>div{max-width:504px;margin:auto;display:grid;gap:4px;justify-items:center}
-#net{background:var(--deep);padding:8px 18px;font-size:15px;color:var(--soft)}#msg{color:var(--hit)}
+.land span{display:block;padding:10px 17px;border-radius:99px;border:1px solid var(--line);font-weight:500;transition:background .2s,color .2s}
+.land input:checked+span{background:var(--rose);border-color:transparent;color:#33061a;font-weight:600}.land input:focus-visible+span{outline:2px solid var(--hit)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--hit))}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--hit))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff3ef;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff3ef}
+.kr{font-size:46px;text-align:center;color:var(--hit)}
+.win{background:linear-gradient(160deg,#f6fbbb,#dfe974);color:#33061a;border-radius:32px;padding:28px 20px;text-align:center;display:grid;gap:8px;justify-items:center;box-shadow:0 24px 60px -30px rgba(236,245,140,.6)}
+.win svg.b{height:170px}.win .big{font-size:38px;font-weight:600}
+ol{list-style:none;margin:0;padding:0;display:grid}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:11px 0}li+li{border-top:1px solid var(--line)}li>.small{grid-column:1/-1}
+.pt{color:var(--hit);font:600 26px/1 "Cormorant Garamond",Georgia,serif}.mini{display:inline-flex;width:96px;vertical-align:middle}.mini svg{flex:1}
+#host{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,#26030f 26%);padding:34px 18px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#host>div{max-width:484px;margin:auto;display:grid;gap:2px;justify-items:center;pointer-events:auto}
+#net{padding:12px 18px 0;font-size:14px;color:var(--soft);text-align:center}#msg{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);background:#fff3ef;color:#33061a;font-weight:600;border-radius:22px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px -10px #000;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="net" role="status">Kobler til …</div>
@@ -53,7 +63,7 @@ const VINER=[
  {name:'Land of Saints Chardonnay 2023',land:'USA',sted:'Santa Barbara, California',price:310},
  {name:'Jacopo Biondi Santi Sassoalloro 2024',land:'Italia',sted:'Toscana',price:255},
  {name:'P. A. Larsen Rioja 2022',land:'Spania',sted:'Rioja',price:175}];
-const LAND=['Frankrike','Italia','Spania','Portugal','Tyskland','Østerrike','USA','Argentina','Chile','Sør-Afrika','Annet'];
+const LAND=['Frankrike','Italia','Spania','Portugal','Tyskland','Østerrike','USA','Argentina','Chile','Sør-Afrika','Australia','Annet'];
 /* Poeng: riktig land gir 5. Pris gir 5, minus 1 for hver hele 20 kr man bommer. */
 const pts=(a,W)=>{const l=a.land===W.land?5:0,off=Math.abs(a.price-W.price),p=Math.max(0,5-Math.floor(off/20));return{l,p,off,sum:l+p}};
 
@@ -65,11 +75,11 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const num=x=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:1});
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('nv:'+ROLE+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('nv:'+ROLE+k,JSON.stringify(v))}catch{}};
-let D=get('D',{}),own=get('own',{}),my=get('my',{}),draft=get('draft',{}),edit=false,form=false,sure=false,last='',clients=[];
+let D=get('D',{}),own=get('own',{}),my=get('my',{}),draft=get('draft',{}),edit=false,form=false,fix=null,warn=false,sure=false,last='',clients=[];
 const BLANK={run:'r1',phase:'start',i:0,extra:[]};
 const S=()=>({...BLANK,...D.state}),wines=()=>[...VINER,...S().extra];
-const people=()=>Object.entries(D).filter(([k,v])=>k.startsWith('p/')&&v.run===S().run).map(([,v])=>v).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
-const me=()=>{const p=D['p/'+my.id];return p&&p.run===S().run?p:null};
+const people=()=>Object.entries(D).filter(([k,v])=>k.startsWith('p/')&&v.run===S().run&&!v.gone).map(([,v])=>v).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+const me=()=>{const p=D['p/'+my.id];return p&&p.run===S().run&&!p.gone?p:null};
 const ans=(w,id)=>{const a=D['a/'+w+'/'+id];return a&&a.run===S().run?a:null};
 const given=w=>people().map(p=>({p,a:ans(w,p.id)})).filter(x=>x.a);
 const mean=w=>{const g=given(w);return g.length?g.reduce((n,x)=>n+x.a.stars,0)/g.length:0};
@@ -83,62 +93,75 @@ function take(k,t){if(!/^(state|p\/\w+|a\/\d+\/\w+)$/.test(k)||t.length>4000)ret
   if(!v||!(v.ts>(D[k]?.ts||0)))return;
   if(k==='state'&&!(['start','taste','reveal','final'].includes(v.phase)&&Array.isArray(v.extra)&&v.i>=0))return;
   if(k[0]==='p'&&typeof v.name!=='string')return;if(k[0]==='a'&&!(v.stars>0&&v.stars<=5))return;
-  D[k]=v;if(k==='state')edit=false;keep();render()}
+  D[k]=v;if(k==='state')edit=warn=false;keep();render()}
 if(window.mqtt)clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'nv'+rnd(),keepalive:30,reconnectPeriod:2500,connectTimeout:8000});
   c.on('connect',()=>{c.subscribe(ROOT+'#',{qos:1});setTimeout(()=>Object.keys(own).forEach(k=>D[k]?.run===S().run&&send(c,k)),2000);net()});
   c.on('message',(t,m)=>m.length&&take(t.slice(ROOT.length),m.toString()));c.on('close',net);c.on('error',()=>{});return c});
 function net(){$('net').textContent=clients.some(c=>c.connected)?'Tilkoblet'+(HOST?', du er vert':''):'Kobler til …'}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)clients.forEach(c=>{if(!c.connected)c.reconnect()})});
 
-const bag=l=>`<svg class="b" viewBox="0 0 120 260" role="img" aria-label="Flaske i pose, merket ${E(l)}"><path d="M49 8h22v58H49z" fill="#1f3a2c"/><path d="M49 8h7v58h-7z" fill="#4d7a5f"/><path d="M47 4h26v24H47z" fill="#ff9fa5"/><path d="M47 4h7v24h-7z" fill="#ffd3d0"/><path d="M34 62q26 12 52 0l-6 26q28 14 28 50v122H12V138q0-36 28-50z" fill="#d9a878"/><path d="M80 88q28 14 28 50v122H84V138q0-30-14-48z" fill="#b57f50"/><path d="M34 62q26 12 52 0l-6 26q-20 8-40 0z" fill="#c4905f"/><path d="M38 84q22 9 44 0l1 7q-23 9-46 0z" fill="#8f1c42"/><path d="M26 150q-4 40 0 92M70 226l12 20" stroke="#efc79d" stroke-width="3" fill="none"/><rect x="30" y="140" width="60" height="66" rx="4" fill="#fff0ec"/><text x="60" y="190" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="48" fill="#430a22">${E(l)}</text></svg>`;
+const bag=l=>`<svg class="b" viewBox="0 0 120 260" role="img" aria-label="Flaske i pose, merket ${E(l)}"><path d="M49 8h22v58H49z" fill="#1f3a2c"/><path d="M49 8h7v58h-7z" fill="#4d7a5f"/><path d="M47 4h26v24H47z" fill="#ff9fa5"/><path d="M47 4h7v24h-7z" fill="#ffd3d0"/><path d="M34 62q26 12 52 0l-6 26q28 14 28 50v122H12V138q0-36 28-50z" fill="#d9a878"/><path d="M80 88q28 14 28 50v122H84V138q0-30-14-48z" fill="#b57f50"/><path d="M34 62q26 12 52 0l-6 26q-20 8-40 0z" fill="#c4905f"/><path d="M38 84q22 9 44 0l1 7q-23 9-46 0z" fill="#8f1c42"/><path d="M26 150q-4 40 0 92M70 226l12 20" stroke="#efc79d" stroke-width="3" fill="none"/><rect x="30" y="140" width="60" height="66" rx="4" fill="#fff3ef"/><text x="60" y="190" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="48" fill="#430a22">${E(l)}</text></svg>`;
 const P='M12 1.8l3.1 6.5 7.1 1-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-1z';
-const stars=(v,on='#e6f56a',off='#7a2a4c')=>[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,v-i))*24;return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="${off}"/><path d="${P}" fill="${on}" style="clip-path:inset(0 ${(24-f)/24*100}% 0 0)"/></svg>`}).join('');
+const stars=(v,on='#e6f56a',off='rgba(255,214,212,.17)')=>[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,v-i))*24;return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="${off}"/><path d="${P}" fill="${on}" style="clip-path:inset(0 ${(24-f)/24*100}% 0 0)"/></svg>`}).join('');
 const btn=(a,t,c='',x='')=>`<button type="button" class="${c}" data-act="${a}" ${x}>${t}</button>`;
 const lands=(n,v)=>LAND.map(l=>`<label><input type="radio" name="${n}" value="${l}" required${l===v?' checked':''}><span>${l}</span></label>`).join('');
 const link=()=>location.href.split('#')[0];
 const board=()=>`<ol>${table().map((x,i)=>`<li><b>${i+1}. ${E(x.p.name)}</b><span class="pt">${x.n} p</span></li>`).join('')}</ol>`;
 
+/* Skjemaet for ett svar. Brukes både av gjesten selv og av verten når noe skal rettes. */
+const key=(w,id)=>S().run+'_'+w+'_'+id;
+const target=()=>fix?.id?[fix.w,fix.id]:[S().i,my.id];
+function ask(p,w,label){const d={...ans(w,p.id),...draft[key(w,p.id)]};return`<form data-form="answer" novalidate><div class="card"><b id="sl" style="text-align:center">Hvor god er den?</b><div class="star" id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}">${stars(d.stars||0)}</div><p class="soft small" id="st" style="text-align:center">${d.stars?num(d.stars)+' av 5':'Trykk eller dra'}</p></div>
+  ${p.know?'':`<fieldset class="card"><legend style="float:left;margin:0">Hvor er den fra?</legend><div class="land" id="lands">${lands('land',d.land)}</div></fieldset><label class="card" for="pr">Hva kostet flasken?<output class="big kr" id="kr" for="pr">${d.price?d.price+' kr':'Dra for å tippe'}</output><input id="pr" name="price" type="range" min="100" max="700" step="10" value="${d.price||400}"><span class="row soft small" style="justify-content:space-between;font-weight:400"><span>100 kr</span><span>700 kr</span></span></label>`}<button class="go">${label}</button></form>`}
+function fixer(){const s=S(),p=fix.id&&D['p/'+fix.id];
+ if(!p)return['fix',`<div class="head"><h1>Rett opp</h1><p class="soft">Hvem gjelder det?</p></div>`,`<div class="card"><div class="row mid">${people().map(p=>btn('who',E(p.name),'tag',`data-id="${E(p.id)}"`)).join('')}</div></div>${btn('unfix','Tilbake til spillet')}`];
+ const n=s.phase==='start'?0:s.i+1;
+ return['fix'+p.id+fix.w,`<div class="head"><h1>${E(p.name)}</h1>${n?`<p class="soft">Velg vin og rett svaret</p><div class="row mid">${Array.from({length:n},(x,i)=>btn('wine','Vin '+(i+1),'tag'+(i===fix.w?' on':''),`data-w="${i}" aria-pressed="${i===fix.w}"`)).join('')}</div>`:''}</div>
+ ${n?ask(p,fix.w,'Lagre endringen'):''}<form class="card" data-form="rename"><label for="rn">Navn<input class="in" id="rn" name="name" maxlength="20" value="${E(p.name)}" required></label><button>Lagre navnet</button></form>`,`${btn('kick',sure?'Trykk igjen for å fjerne':'Fjern fra spillet','txt')}${btn('unfix','Tilbake til spillet')}`]}
+const fixbtn=()=>HOST?btn('fix','Rett navn eller svar','txt'):'';
 function view(){const s=S(),m=me(),W=wines(),w=s.i,n=w+1;
- if(form&&HOST)return['add','<h1>Legg til en vin</h1><form data-form="add"><label for="xn">Navn<input class="in" id="xn" name="name" maxlength="60" required></label><fieldset><legend>Land</legend><div class="land">'+lands('land')+'</div></fieldset><label for="xp">Pris i kroner<input class="in" id="xp" name="price" type="number" inputmode="numeric" min="1" max="9999" required></label><button class="go">Legg til som siste vin</button></form>'+btn('cancel','Avbryt','txt'),''];
- if(!m)return['name'+s.run,`<div class="pic">${W.slice(0,4).map((x,i)=>bag(i+1)).join('')}</div><h1>Nyttårsvinen</h1><p>Smak blindt, gi stjerner og gjett land og pris.</p><form data-form="name"><label for="nm">Hva heter du?<input class="in" id="nm" name="name" maxlength="20" autocomplete="given-name" value="${E(my.name||'')}" required></label><label class="chk" for="kn"><input type="checkbox" id="kn" name="know"${HOST?' checked':''}>Jeg vet hvilke viner det er, og gir bare stjerner</label><button class="go">Bli med</button></form>`,''];
- const who=(f)=>`<div class="row">${people().map(p=>`<span class="tag ${f(p)?'on':''}">${E(p.name)}</span>`).join('')}</div>`;
- if(s.phase==='start')return['start',HOST?`<h1>Hei, ${E(m.name)}</h1>${btn('copy','Kopier lenken til gjestene')}`:`<div class="pic">${bag('1')}</div><h1>Du er med, ${E(m.name)}</h1><p>Vin 1 dukker opp her når verten starter.</p>`,
-  `<div><h2>${people().length} er med</h2></div>${who(()=>1)}${HOST?serve():''}`];
- if(s.phase==='taste'){const a=ans(w,m.id),g=given(w).length,live=`<h2>${g} av ${people().length} har svart</h2>${who(p=>ans(w,p.id))}`;
-  if(a&&!edit)return['wait'+w+a.ts,`<div class="pic">${bag(n)}</div><h1>Svaret er sendt</h1><p>Fasiten på vin ${n} kommer når verten viser den.</p>${btn('edit','Endre svaret')}`,live];
-  const d=draft[s.run+w]||a||{};
-  return['taste'+w+edit,`<h1>Vin ${n}</h1><form data-form="answer"><div style="display:grid;gap:8px"><b id="sl">Hvor god er den?</b><div class="star" id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}">${stars(d.stars||0)}</div><p class="soft" id="st" style="text-align:center">${d.stars?num(d.stars)+' av 5':'Trykk eller dra for stjerner'}</p></div>
-  ${m.know?'':`<fieldset><legend>Hvor er den fra?</legend><div class="land">${lands('land',d.land)}</div></fieldset><label for="pr">Hva kostet flasken?<output class="big kr" id="kr" for="pr">${d.price?d.price+' kr':'Dra for å tippe'}</output><input id="pr" name="price" type="range" min="100" max="700" step="10" value="${d.price||400}"><span class="row soft small" style="justify-content:space-between;font-weight:400"><span>100 kr</span><span>700 kr</span></span></label>`}<button class="go">Send svaret</button></form>`,live]}
+ if(form&&HOST)return['add','<div class="head"><h1>Legg til en vin</h1></div><form data-form="add"><div class="card"><label for="xn">Navn<input class="in" id="xn" name="name" maxlength="60" required></label><label for="xp">Pris i kroner<input class="in" id="xp" name="price" type="number" inputmode="numeric" min="1" max="9999" required></label></div><fieldset class="card"><legend style="float:left;margin:0">Land</legend><div class="land">'+lands('land')+'</div></fieldset><button class="go">Legg til som siste vin</button></form>'+btn('cancel','Avbryt','txt'),''];
+ if(!m)return['name'+s.run,`<div class="pic">${W.slice(0,4).map((x,i)=>bag(i+1)).join('')}</div><div class="head"><h1>Nyttårsvinen</h1><p class="soft">Smak blindt, gi stjerner og gjett land og pris.</p></div><form data-form="name" class="card"><label for="nm">Hva heter du?<input class="in" id="nm" name="name" maxlength="20" autocomplete="given-name" value="${E(my.name||'')}" required></label><label class="chk" for="kn"><input type="checkbox" id="kn" name="know"${HOST?' checked':''}>Jeg vet hvilke viner det er, og gir bare stjerner</label><button class="go">Bli med</button></form>`,''];
+ if(fix&&HOST)return fixer();
+ const who=f=>`<div class="row mid">${people().map(p=>`<span class="tag ${f(p)?'on':''}">${E(p.name)}</span>`).join('')}</div>`;
+ if(s.phase==='start')return['start',HOST?`<div class="head"><h1>Hei, ${E(m.name)}</h1></div>${btn('copy','Kopier lenken til gjestene')}`:`<div class="pic">${bag('1')}</div><div class="head"><h1>Velkommen, ${E(m.name)}</h1><p class="soft">Vin 1 dukker opp her når verten starter.</p></div>`,
+  `<div class="card" style="text-align:center"><h2>${people().length} rundt bordet</h2>${who(()=>1)}${fixbtn()}</div>${HOST?serve():''}`];
+ if(s.phase==='taste'){const a=ans(w,m.id),g=given(w).length,live=`<div class="card" style="text-align:center"><h2>${g} av ${people().length} har svart</h2>${who(p=>ans(w,p.id))}${fixbtn()}</div>`;
+  if(a&&!edit)return['wait'+w+a.ts,`<div class="pic">${bag(n)}</div><div class="head"><h1>Svaret er sendt</h1><p class="soft">Fasiten på vin ${n} kommer når verten viser den.</p></div>${btn('edit','Endre svaret mitt')}`,live];
+  return['taste'+w+edit,`<div class="head"><p class="soft">${n} av ${W.length}</p><h1>Vin ${n}</h1></div>${ask(m,w,'Send svaret')}`,live]}
  if(s.phase==='reveal'){const X=W[w],g=given(w),q=g.filter(x=>!x.p.know).map(x=>({...x,r:pts(x.a,X)})).sort((a,b)=>b.r.sum-a.r.sum||a.r.off-b.r.off),near=Math.min(...q.map(x=>x.r.off));
   return['reveal'+w,`<div class="win"><p>Vin ${n} var</p><h1 class="big">${E(X.name)}</h1><p><b>${E([X.sted,X.land].filter(Boolean).join(', '))}, ${num(X.price)} kr</b></p></div>`,
-  `<div><h2>${num(mean(w))} av 5 stjerner</h2></div><ol>${g.sort((a,b)=>b.a.stars-a.a.stars).map(x=>`<li><span>${E(x.p.name)}</span><span><span class="mini">${stars(x.a.stars)}</span> ${num(x.a.stars)}</span></li>`).join('')}</ol>${q.length?`<h2>Hvem gjettet best?</h2><ol>${q.map(x=>`<li><b>${E(x.p.name)}</b><span class="pt">+${x.r.sum}</span><span class="small soft">${E(x.a.land)}${x.r.l?' (riktig)':''}, ${num(x.a.price)} kr${x.r.off===near?' (nærmest på pris)':''}</span></li>`).join('')}</ol><p class="small soft">Riktig land gir 5 poeng. Pris gir inntil 5, og 1 mindre for hver 20 kr du bommer.</p><h2>Stillingen</h2>${board()}`:''}`]}
+  `<div class="card"><h2>${num(mean(w))} av 5 stjerner</h2><ol>${g.sort((a,b)=>b.a.stars-a.a.stars).map(x=>`<li><span>${E(x.p.name)}</span><span><span class="mini">${stars(x.a.stars)}</span> ${num(x.a.stars)}</span></li>`).join('')}</ol></div>${q.length?`<div class="card"><h2>Hvem gjettet best?</h2><ol>${q.map(x=>`<li><b>${E(x.p.name)}</b><span class="pt">+${x.r.sum}</span><span class="small soft">${E(x.a.land)}${x.r.l?' (riktig)':''}, ${num(x.a.price)} kr${x.r.off===near?' (nærmest på pris)':''}</span></li>`).join('')}</ol><p class="small soft">Riktig land gir 5 poeng. Pris gir inntil 5, og 1 mindre for hver 20 kr du bommer.</p></div><div class="card"><h2>Stillingen</h2>${board()}</div>`:''}${fixbtn()}`]}
  const r=W.map((X,i)=>({X,i,v:mean(i)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.X.price-b.X.price),t=table(),top=t.filter(x=>x.n===t[0].n&&x.n);
- return['final',r.length?`<div class="win">${bag(r[0].i+1)}<p>Kveldens beste vin</p><h1 class="big">${E(r[0].X.name)}</h1><p><b>${num(r[0].v)} av 5 stjerner</b></p></div>`:'<h1>Ingen svar ennå</h1>',
-  `${top.length?`<div><p class="soft">Kveldens beste gjetter</p><h1>${top.map(x=>E(x.p.name)).join(' og ')}</h1></div>${board()}`:''}<h2>Vinene rangert</h2><ol>${r.map((x,k)=>`<li><b>${k+1}. ${E(x.X.name)}</b><span class="pt">${num(x.v)}</span><span class="small soft">Vin ${x.i+1}, ${E(x.X.land)}, ${num(x.X.price)} kr</span></li>`).join('')}</ol>${HOST?serve():''}`]}
-function serve(){const s=S(),from=s.phase==='start'?0:s.i+1;return`<div><h2>Din serveringsliste</h2><p class="soft">Skriv tallet på posen. Gjestene ser ikke listen.</p></div><ol>${wines().map((X,i)=>`<li><span><b>${i+1}.</b> ${E(X.name)}</span>${i>=VINER.length&&i>=from&&s.phase!=='final'?btn('drop','Fjern','txt',`data-i="${i-VINER.length}"`):'<span></span>'}</li>`).join('')}</ol><div class="row">${btn('add','Legg til en vin','txt')}${btn('reset',sure?'Trykk igjen: alle svar slettes':'Nullstill spillet','txt')}</div>`}
-function bar(){if(!HOST||!me()||form)return'';const s=S(),more=s.i+1<wines().length,g=given(s.i).length,n=people().length;
- return'<div>'+({start:()=>btn('go','Start med vin 1','go'),taste:()=>btn('go',g<n?`Vis fasit (${g} av ${n} har svart)`:'Alle har svart. Vis fasit','go'),reveal:()=>btn('go',more?`Neste: vin ${s.i+2}`:'Vis sluttresultatet','go'),final:()=>more?btn('go',`Smak vin ${s.i+2}`,'go'):''})[s.phase]()+(s.phase==='start'?'':btn('back','Tilbake','txt'))+'</div>'}
+ return['final',r.length?'':'<h1>Ingen svar ennå</h1>',
+  `${r.length?`<div class="win">${bag(r[0].i+1)}<p>Kveldens beste vin</p><h1 class="big">${E(r[0].X.name)}</h1><p><b>${num(r[0].v)} av 5 stjerner</b></p></div>`:''}${top.length?`<div class="card"><p class="soft">Kveldens beste gjetter</p><h1>${top.map(x=>E(x.p.name)).join(' og ')}</h1>${board()}</div>`:''}<div class="card"><h2>Vinene rangert</h2><ol>${r.map((x,k)=>`<li><b>${k+1}. ${E(x.X.name)}</b><span class="pt">${num(x.v)}</span><span class="small soft">Vin ${x.i+1}, ${E(x.X.land)}, ${num(x.X.price)} kr</span></li>`).join('')}</ol></div>${fixbtn()}${HOST?serve():''}`]}
+function serve(){const s=S(),from=s.phase==='start'?0:s.i+1;return`<div class="card"><h2>Din serveringsliste</h2><p class="soft small">Skriv tallet på posen. Gjestene ser ikke listen.</p><ol>${wines().map((X,i)=>`<li><span>${i+1}.  ${E(X.name)}</span>${i>=VINER.length&&i>=from&&s.phase!=='final'?btn('drop','Fjern','txt',`data-i="${i-VINER.length}"`):'<span></span>'}</li>`).join('')}</ol><div class="row mid">${btn('add','Legg til en vin','txt')}${btn('reset',sure?'Trykk igjen: alle svar slettes':'Nullstill spillet','txt')}</div></div>`}
+function bar(){if(!HOST||!me()||form||fix)return'';const s=S(),more=s.i+1<wines().length,g=given(s.i).length,n=people().length;
+ return'<div>'+({start:()=>btn('go','Start med vin 1','go'),taste:()=>btn('go',g<n?(warn?`${n-g} mangler. Vis fasit likevel?`:`Vis fasit (${g} av ${n} har svart)`):'Alle har svart. Vis fasit',warn&&g<n?'go sure':'go'),reveal:()=>btn('go',more?`Neste: vin ${s.i+2}`:'Vis sluttresultatet','go'),final:()=>more?btn('go',`Smak vin ${s.i+2}`,'go'):''})[s.phase]()+(s.phase==='start'?'':btn('back',s.phase==='taste'?(s.i?'Tilbake til fasiten på vin '+s.i:'Tilbake til start'):s.phase==='reveal'?'Åpne vin '+(s.i+1)+' for svar igjen':'Tilbake til siste fasit','txt'))+'</div>'}
 function draw(id,h){const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}}
-function render(){const v=view();if(v[0]!==last){last=v[0];$('view').innerHTML=v[1];$('msg').textContent='';scrollTo(0,0)}draw('live',v[2]);draw('host',bar());net()}
+function render(){const v=view();if(v[0]!==last){last=v[0];$('view').innerHTML=v[1];scrollTo(0,0)}draw('live',v[2]);draw('host',bar());net()}
 
 const go=(phase,i)=>put('state',{...S(),phase,i});
 const A={
- go(){const s=S(),more=s.i+1<wines().length;edit=false;s.phase==='start'?go('taste',0):s.phase==='taste'?go('reveal',s.i):more?go('taste',s.i+1):go('final',s.i)},
+ go(){const s=S(),more=s.i+1<wines().length;if(s.phase==='taste'&&given(s.i).length<people().length&&!warn){warn=true;render();setTimeout(()=>{warn=false;render()},4000);return}warn=false;edit=false;s.phase==='start'?go('taste',0):s.phase==='taste'?go('reveal',s.i):more?go('taste',s.i+1):go('final',s.i)},
  back(){const s=S();s.phase==='final'?go('reveal',s.i):s.phase==='reveal'?go('taste',s.i):s.i?go('reveal',s.i-1):go('start',0)},
- edit(){edit=true;render()},add(){form=true;render()},cancel(){form=false;render()},
+ edit(){edit=true;render()},fix(){fix={};render();scrollTo(0,0)},unfix(){fix=null;render();scrollTo(0,0)},who(b){fix={id:b.dataset.id,w:S().i};render()},wine(b){fix.w=+b.dataset.w;render()},
+ kick(){if(!sure){sure=true;render();setTimeout(()=>{sure=false;render()},4000);return}sure=false;const p=D['p/'+fix.id];fix={};put('p/'+p.id,{...p,gone:true})},
+add(){form=true;render()},cancel(){form=false;render()},
  drop(b){put('state',{...S(),extra:S().extra.filter((x,i)=>i!=b.dataset.i)})},
  reset(){if(!sure){sure=true;render();setTimeout(()=>{sure=false;render()},4000);return}sure=false;
   clients.forEach(c=>c.connected&&Object.keys(D).forEach(k=>k!=='state'&&c.publish(ROOT+k,'',{retain:true,qos:1})));
   D={state:D.state||{}};own={};draft={};put('state',{...BLANK,run:rnd()})},
- async copy(){try{await navigator.clipboard.writeText(link());$('msg').textContent='Lenken er kopiert. Lim den inn i gruppechatten.'}catch{$('msg').textContent=link()}}};
+ async copy(){try{await navigator.clipboard.writeText(link());say('Lenken er kopiert. Lim den inn i gruppechatten.')}catch{say(link())}}};
 const F={
  name(f){const n=f.name.trim();if(!n)return;my={id:my.run===S().run&&my.id||rnd(),run:S().run,name:n};put('p/'+my.id,{id:my.id,name:n,know:!!f.know})},
  add(f){form=false;put('state',{...S(),extra:[...S().extra,{name:f.name.trim(),land:f.land,price:+f.price}]})},
- answer(){const s=S(),m=me(),d=draft[s.run+s.i]||ans(s.i,m.id)||{};if(s.phase!=='taste')return;
-  if(!d.stars)return say('Gi vinen stjerner først.');if(!m.know&&!d.price)return say('Dra i prisen først.');
-  edit=false;put('a/'+s.i+'/'+m.id,m.know?{stars:d.stars}:{stars:d.stars,land:d.land,price:d.price})}};
-const say=t=>{$('msg').textContent=t;$('msg').scrollIntoView({block:'center'})};
-function upd(x){const s=S(),k=s.run+s.i,a=ans(s.i,my.id)||{};draft[k]={stars:a.stars,land:a.land,price:a.price,...draft[k],...x};set('draft',draft);$('msg').textContent=''}
+ rename(f){const p=D['p/'+fix.id],n=f.name.trim();if(!n)return;if(p.id===my.id)my.name=n;put('p/'+p.id,{...p,name:n});say('Navnet er lagret.')},
+ answer(){const s=S(),[w,id]=target(),p=D['p/'+id],k=key(w,id),d={...ans(w,id),...draft[k]};if(!fix&&s.phase!=='taste')return;
+  if(!d.stars)return say('Gi vinen stjerner først.','star');if(!p.know&&!d.land)return say('Velg et land først.','lands');if(!p.know&&!d.price)return say('Dra i prisen først.','pr');
+  edit=false;delete draft[k];set('draft',draft);put('a/'+w+'/'+id,p.know?{stars:d.stars}:{stars:d.stars,land:d.land,price:d.price});if(fix){fix=null;render();say('Endringen er lagret.')}}};
+let tick;function say(t,id){$('msg').textContent=t;clearTimeout(tick);tick=setTimeout(()=>$('msg').textContent='',5000);if(id)$(id)?.scrollIntoView({block:'center',behavior:'smooth'})}
+function upd(x){const k=key(...target());draft[k]={...draft[k],...x};set('draft',draft);$('msg').textContent=''}
 function star(v){v=Math.max(.5,Math.min(5,v));upd({stars:v});const e=$('star');e.innerHTML=stars(v);e.setAttribute('aria-valuenow',v);$('st').textContent=num(v)+' av 5'}
 const at=e=>{const r=$('star').getBoundingClientRect();star(Math.ceil((e.clientX-r.left)/r.width*10)/2)};
 let drag=false;
