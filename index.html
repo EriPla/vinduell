@@ -33,19 +33,17 @@ form,.stack{display:grid;gap:18px}label{display:grid;gap:10px;font-weight:500}
 button.tag{min-height:44px;padding-inline:18px;font-size:16px}
 .pic{display:flex;justify-content:center;gap:12px;padding:18px 0 0;background:radial-gradient(closest-side,rgba(255,150,160,.2),transparent)}
 .pic svg{height:min(210px,28vh);display:block}
-.star{display:flex;gap:6px;width:100%;max-width:340px;margin:auto}.star svg{flex:1;height:auto}.star.live{touch-action:none;cursor:pointer;border-radius:16px}
+.star{display:flex;gap:6px;width:100%;max-width:340px;margin:auto}.star svg{flex:1;height:auto}.star.live{touch-action:pan-y;cursor:pointer;border-radius:16px}
 .opts{display:flex;flex-wrap:wrap;gap:9px}.opts label{position:relative;display:block}.opts input{position:absolute;opacity:0;inset:0}
 .opts span{display:block;padding:10px 18px;border-radius:99px;border:1px solid var(--line);font-weight:500;transition:background .25s,color .25s,border-color .25s}
 .opts .me,.opts input:checked+span{background:var(--ink);border-color:var(--ink);color:#33061a;font-weight:600}.opts input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .opts.done span{color:rgba(255,243,236,.42)}.opts.done .me{background:rgba(255,243,236,.2);border-color:transparent;color:var(--ink)}.opts.sent span{color:rgba(255,243,236,.42)}.opts.sent .me{color:#33061a}
-.opts.done .right{background:var(--ok);border-color:var(--ok);color:#06301a;font-weight:700;box-shadow:0 0 0 5px rgba(134,229,168,.16)}
-.sl{position:relative;height:44px}.sl::before{content:"";position:absolute;left:15px;right:15px;top:21px;height:2px;border-radius:2px;background:rgba(255,222,210,.34)}
-.sl input{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:44px;background:none;margin:0;display:block}
-.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
-.sl input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink)}
-.sl.un input::-webkit-slider-thumb{background:#7c3a50}.sl.un input::-moz-range-thumb{background:#7c3a50}
-.sl i{position:absolute;top:22px;left:calc(15px + (100% - 30px)*var(--x));transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--ink)}
-.sl i.f{width:18px;height:18px;background:var(--ok);box-shadow:0 0 0 4px #2c0516,0 0 0 6px var(--ok);z-index:1}
+.opts.done .right{border-color:var(--ok);color:var(--ok);font-weight:600}.opts.done .me.right{background:var(--ok);color:#06301a}
+.sl{position:relative;height:44px}.sl.live{touch-action:pan-y;cursor:pointer}
+.sl::before,.sl i{content:"";position:absolute;left:0;top:16px;height:12px;border-radius:99px}.sl::before{right:0;background:rgba(255,222,210,.13)}
+.sl i{width:calc(100%*var(--x));background:var(--ink)}.sl i.f{background:var(--ok)}
+.sl.live i::after{content:"";position:absolute;right:0;top:-7px;width:5px;height:26px;border-radius:9px;background:var(--ink);box-shadow:0 0 0 4px #2c0516}
+.sl input{position:absolute;inset:0;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}.sl:focus-within{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}.sl.drag{outline:0}
 .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:-14px}
 .taste{display:grid;gap:14px}.taste+.taste{margin-top:10px}
 .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.cmp>div+div{border-left:1px solid var(--line)}.cmp .big{font-size:36px;display:block}
@@ -130,19 +128,23 @@ const key=(w,id)=>S().run+'_'+w+'_'+id;
 const target=()=>fix?.id?[fix.w,fix.id]:[S().i,my.id];
 const missing=(d,p)=>[!d.stars&&['star','Gi vinen stjerner først.'],!p.know&&!d.land&&['o-land','Velg et land.'],!p.know&&!d.drue&&['o-drue','Velg en drue.'],!p.know&&!d.price&&['s-price','Dra i prisen.'],...[0,1,2].map(i=>d.smak?.[i]==null&&['s-'+i,'Dra i '+['fylde','friskhet','den siste smaksskyveren'][i]+'.'])].filter(Boolean);
 const cur=(w,p)=>{const a=ans(w,p.id)||{},d=draft[key(w,p.id)]||{};return{...a,...d,smak:[0,1,2].map(i=>d.smak?.[i]??a.smak?.[i])}};
+const fill=(pr,n)=>Math.max(.02,Math.min(1,pr?(n-100)/600:n/12));
 const sendtxt=(m,l)=>m?`${m} igjen`:l;
 /* mode: ask = kan endres, sent = låst, show = låst med fasit i grønt */
-function sheet(p,w,mode,label){const W=wines()[w],d=mode==='ask'?cur(w,p):ans(w,p.id)||{},ask=mode==='ask',show=mode==='show',r=show&&d.stars&&!p.know?pts(d,W):null,game=!p.know;
- const plus=n=>r?`<span class="${n?'ok':'soft'}">+${n}</span>`:'';
+function sheet(p,w,mode,label){const W=wines()[w],d=mode==='ask'?cur(w,p):ans(w,p.id)||{},ask=mode==='ask',show=mode==='show',game=!p.know;
  const opt=(n,list,right)=>ask?pick(n,list,d[n]):`<div class="opts ${show?'done':'sent'}">${list.map(l=>`<span class="${[l===d[n]&&'me',show&&l===right&&'right'].filter(Boolean).join(' ')}">${l}</span>`).join('')}</div>`;
- const slide=(id,v,f,lo,hi,step,fmt)=>{const x=n=>Math.max(0,Math.min(1,(n-lo)/(hi-lo)));return ask?`<div class="sl${v==null?' un':''}"><input type="range" id="${id}" aria-label="${id==='s-price'?'Pris':SMAK(W.type)[id[2]][0]}" min="${lo}" max="${hi}" step="${step}" value="${v??(id==='s-price'?400:6)}"></div>`:`<div class="sl">${v!=null?`<i style="--x:${x(v)}"></i>`:''}${show&&f?`<i class="f" style="--x:${x(f)}"></i>`:''}</div>`};
- const val=(id,v,f,fmt)=>ask?`<span class="gold" id="v-${id}">${v!=null?fmt(v):'Dra'}</span>`:`<span>${v!=null?`<span class="soft">${show?'Du ':''}${fmt(v)}</span>`:''}${show&&f?` <b class="ok">${v!=null?'&nbsp;':''}${fmt(f)}</b>`:''}</span>`;
+ const slide=(id,v,f)=>{const pr=id==='s-price',x=n=>fill(pr,n);
+  if(ask)return`<div class="sl live" data-s="${id}"><i style="--x:${v==null?.012:x(v)}"></i><input type="range" id="${id}" aria-label="${pr?'Pris':SMAK(W.type)[id[2]][0]}" min="${pr?100:1}" max="${pr?700:12}" step="${pr?10:1}" value="${v??(pr?400:6)}"></div>`;
+  /* Den korteste streken ligger foran, så begge alltid synes. */
+  const b=[v!=null&&[x(v),''],show&&f&&[x(f),'f']].filter(Boolean).sort((a,b)=>b[0]-a[0]||(a[1]?1:-1));
+  return`<div class="sl">${b.map(([x,c])=>`<i class="${c}" style="--x:${x}"></i>`).join('')}</div>`};
+ const val=(id,v,f,fmt)=>ask?`<span class="gold" id="v-${id}">${v!=null?fmt(v):'Dra'}</span>`:`<span>${v!=null?`<span class="soft">${fmt(v)}</span>`:''}${show&&f?` <b class="ok">${v!=null?'&nbsp;':''}${fmt(f)}</b>`:''}</span>`;
  const kr=v=>num(v)+' kr',n12=v=>String(v);
- const h=`<section><div class="q"><h3 id="sl">Hvor god er den?</h3>${ask?`<span class="gold" id="st">${d.stars?num(d.stars):''}</span>`:''}</div>${show?`<div class="cmp"><div><span class="big">${d.stars?num(d.stars):'–'}</span><span class="soft small">Du</span></div><div><span class="big">${num(mean(w))}</span><span class="soft small">Bordet</span></div><div><span class="big ok">${W.ap?num(W.ap/20):'–'}</span><span class="soft small">Aperitif</span></div></div>`:''}<div class="star${ask?' live':''}" ${ask?`id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}"`:''}>${stars(d.stars||0)}</div>${show&&W.ap?`<div class="star">${stars(W.ap/20,'#86e5a8')}</div><p class="soft small" style="text-align:center">Aperitif.no ga vinen ${num(W.ap)} av 100</p>`:''}</section>
- ${game||show?`<section><div class="q"><h3>Hvor er den fra?</h3>${plus(r?.land)}</div>${opt('land',LAND,W.land)}${show&&W.sted?`<p class="ok">${E(W.sted)}</p>`:''}</section>
- <section><div class="q"><h3>Hvilken drue?</h3>${plus(r?.drue)}</div>${opt('drue',DRUE[W.type],W.drue)}${show&&W.druer?`<p class="ok">${E(W.druer)}</p>`:''}</section>
- <section><div class="q"><h3>Hva koster den?</h3>${val('price',d.price,W.price,kr)}</div>${slide('s-price',d.price,W.price,100,700,10)}<div class="ends"><span>100 kr</span>${plus(r?.pris)}<span>700 kr</span></div></section>`:''}
- <section><h3>Hvordan smaker den?</h3>${SMAK(W.type).map(([t,a,b],i)=>`<div class="taste"><div class="q"><b>${t}</b>${val(i,d.smak?.[i],W.smak?.[i],n12)}</div>${slide('s-'+i,d.smak?.[i],W.smak?.[i],1,12,1)}<div class="ends"><span>${a}</span>${W.smak?.[i]?plus(r?.smak[i]):''}<span>${b}</span></div></div>`).join('')}</section>`;
+ const h=`<section><div class="q"><h3 id="sl">Hvor god er den?</h3>${ask?`<span class="gold" id="st">${d.stars?num(d.stars):''}</span>`:''}</div>${show?`<div class="cmp"><div><span class="big">${d.stars?num(d.stars):'–'}</span><span class="soft small">Du</span></div><div><span class="big">${num(mean(w))}</span><span class="soft small">Bordet</span></div><div><span class="big ok">${W.ap?num(W.ap/20):'–'}</span><span class="soft small">Aperitif.no</span></div></div>`:''}<div class="star${ask?' live':''}" ${ask?`id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}"`:''}>${stars(d.stars||0)}</div></section>
+ ${game||show?`<section><div class="q"><h3>Hvor er den fra?</h3></div>${opt('land',LAND,W.land)}${show&&W.sted?`<p class="ok">${E(W.sted)}</p>`:''}</section>
+ <section><div class="q"><h3>Hvilken drue?</h3></div>${opt('drue',DRUE[W.type],W.drue)}${show&&W.druer?`<p class="ok">${E(W.druer)}</p>`:''}</section>
+ <section><div class="q"><h3>Hva koster den?</h3>${val('price',d.price,W.price,kr)}</div>${slide('s-price',d.price,W.price)}<div class="ends"><span>100 kr</span><span>700 kr</span></div></section>`:''}
+ <section><h3>Hvordan smaker den?</h3>${SMAK(W.type).map(([t,a,b],i)=>`<div class="taste"><div class="q"><b>${t}</b>${val(i,d.smak?.[i],W.smak?.[i],n12)}</div>${slide('s-'+i,d.smak?.[i],W.smak?.[i])}<div class="ends"><span>${a}</span><span>${b}</span></div></div>`).join('')}</section>`;
  if(!ask)return h;const m=missing(d,p).length;return`<form data-form="answer" novalidate style="gap:0">${h}<button class="go${m?' part':''}" id="send" data-l="${label}">${sendtxt(m,label)}</button></form>`}
 
 function fixer(){const s=S(),p=fix.id&&D['p/'+fix.id];
@@ -164,8 +166,8 @@ function view(){const s=S(),m=me(),W=wines(),w=s.i,n=w+1;
   `<section style="text-align:center"><h2>${people().length} rundt bordet</h2>${who(()=>1)}${fixbtn()}</section>${HOST?serve():''}`];
  if(s.phase==='taste'){const a=ans(w,m.id),open=!a||edit,live=`<section style="text-align:center;margin-top:30px"><h2>${given(w).length} av ${people().length} har svart</h2>${who(p=>ans(w,p.id))}${fixbtn()}</section>`;
   return[(open?'ask':'sent')+w+'|'+(open?'':a.ts),`<div class="head">${open?'':`<div class="pic" style="padding:0">${bag(n)}</div>`}<p class="soft">Vin ${n} av ${W.length}, ${W[w].type}</p><h1>${open?'Vin '+n:'Svaret er sendt'}</h1>${open?'':`<p class="soft">Fasiten kommer i grønt på denne siden.</p>${btn('edit','Endre svaret mitt')}`}</div>${sheet(m,w,open?'ask':'sent','Send svaret')}`,live]}
- if(s.phase==='reveal'){const X=W[w],a=ans(w,m.id),g=given(w).map(x=>({...x,r:x.p.know?null:pts(x.a,X)})).sort((a,b)=>(b.r?.sum??-1)-(a.r?.sum??-1)),mine=a&&!m.know?pts(a,X).sum:null;
-  return['show'+w+'|'+(a?.ts||'')+mean(w),`<div class="head"><div class="pic" style="padding:0">${bottle(n,X.type)}</div><p class="soft">Vin ${n} var</p><h1 style="font-size:46px">${E(X.name)}</h1><p>${E([X.sted,X.land].filter(Boolean).join(', '))}</p>${mine!=null?`<p><span class="pt" style="font-size:44px">${mine}</span> <span class="soft">av ${15+(X.smak||[]).filter(Boolean).length*3} poeng</span></p>`:''}</div>${sheet(m,w,'show')}`,
+ if(s.phase==='reveal'){const X=W[w],a=ans(w,m.id),g=given(w).map(x=>({...x,r:x.p.know?null:pts(x.a,X)})).sort((a,b)=>(b.r?.sum??-1)-(a.r?.sum??-1)),mine=a&&!m.know?pts(a,X):null;
+  return['show'+w+'|'+(a?.ts||'')+mean(w),`<div class="head"><div class="pic" style="padding:0">${bottle(n,X.type)}</div><p class="soft">Vin ${n} var</p><h1 style="font-size:46px">${E(X.name)}</h1><p>${E([X.sted,X.land].filter(Boolean).join(', '))}</p>${mine!=null?`<p><span class="pt" style="font-size:44px">${mine.sum}</span> <span class="soft">av ${15+(X.smak||[]).filter(Boolean).length*3} poeng</span></p><p class="soft small">Land ${mine.land}, drue ${mine.drue}, pris ${mine.pris}, smak ${mine.smak.reduce((x,y)=>x+y,0)}</p>`:''}</div>${sheet(m,w,'show')}`,
   `<section><h2>Rundt bordet</h2><ol>${g.map(x=>`<li><span><b>${E(x.p.name)}</b> &nbsp;<span class="mini">${stars(x.a.stars)}</span></span>${x.r?`<span class="pt">+${x.r.sum}</span>`:'<span></span>'}</li>`).join('')}</ol></section>${table().length?`<section><h2>Stillingen</h2>${board()}<p class="soft small">Land og drue gir 5 poeng hver. Pris gir inntil 5, og 1 mindre for hver 20 kr du bommer. Hver smak gir inntil 3, og 1 mindre for hvert trinn.</p></section>`:''}${fixbtn()}`]}
  const r=W.map((X,i)=>({X,i,v:mean(i)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.X.price-b.X.price),t=table(),top=t.filter(x=>x.n===t[0].n&&x.n),b=r[0];
  return['final',b?'':'<div class="head"><h1>Ingen svar ennå</h1></div>',
@@ -198,16 +200,17 @@ const F={
   edit=false;delete draft[key(w,id)];set('draft',draft);put('a/'+w+'/'+id,{stars:d.stars,smak:d.smak,...(p.know?{}:{land:d.land,drue:d.drue,price:d.price})});if(fix){fix=null;render();say('Endringen er lagret.')}}};
 function upd(x){const[w,id]=target(),k=key(w,id);draft[k]={...draft[k],...x};set('draft',draft);const b=$('send'),m=missing(cur(w,D['p/'+id]),D['p/'+id]).length;b.textContent=sendtxt(m,b.dataset.l);b.classList.toggle('part',!!m)}
 function star(v){v=Math.max(.5,Math.min(5,v));upd({stars:v});const e=$('star');e.innerHTML=stars(v);e.setAttribute('aria-valuenow',v);$('st').textContent=num(v)}
-const at=e=>{const r=$('star').getBoundingClientRect();star(Math.ceil((e.clientX-r.left)/r.width*10)/2)};
-let drag=false;
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#star')){drag=true;at(e)}});
-document.addEventListener('pointermove',e=>{if(drag&&$('star'))at(e)});
-for(const x of['pointerup','pointercancel'])document.addEventListener(x,()=>drag=false);
+/* Dra vannrett eller trykk. Loddrett bevegelse ruller siden uten å endre svaret. */
+let drag=null;
+function at(x){const e=drag.el,b=e.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-b.left)/b.width));if(e.id==='star')return star(Math.ceil(f*10)/2);
+  const t=e.querySelector('input');t.value=t.id==='s-price'?100+f*600:Math.max(1,Math.ceil(f*12));slid(t)}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.live');if(el){drag={el,x:e.clientX,on:false};el.classList.add('drag')}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el.isConnected){drag=null;return}if(Math.abs(e.clientX-drag.x)>5)drag.on=true;if(drag.on)at(e.clientX)});
+document.addEventListener('pointerup',e=>{if(drag?.el.isConnected)at(e.clientX);drag=null});
+document.addEventListener('pointercancel',()=>drag=null);
 document.addEventListener('keydown',e=>{if(e.target.id!=='star')return;const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(d){e.preventDefault();star(+$('star').getAttribute('aria-valuenow')+d)}});
-function slid(t){const i=t.id.slice(2);t.parentNode.classList.remove('un');if(i==='price'){upd({price:+t.value});$('v-price').textContent=t.value+' kr'}else{const[w,id]=target(),s=cur(w,D['p/'+id]).smak;s[i]=+t.value;upd({smak:s});$('v-'+i).textContent=t.value}}
+function slid(t){const i=t.id.slice(2);t.previousElementSibling.style.setProperty('--x',fill(i==='price',+t.value));if(i==='price'){upd({price:+t.value});$('v-price').textContent=t.value+' kr'}else{const[w,id]=target(),s=cur(w,D['p/'+id]).smak;s[i]=+t.value;upd({smak:s});$('v-'+i).textContent=t.value}}
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest('[data-form=answer]'))return;t.type==='range'?slid(t):upd({[t.name]:t.value})});
-/* Et trykk uten å dra teller også, så midtverdien kan velges. */
-document.addEventListener('pointerup',e=>{const t=e.target;if(t.type==='range'&&t.closest('[data-form=answer]')&&t.parentNode.classList.contains('un'))slid(t)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b)});
 document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.form](Object.fromEntries(new FormData(e.target)))});
 addEventListener('hashchange',()=>location.reload());
