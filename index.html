@@ -59,12 +59,24 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:
 #host{position:fixed;z-index:3;inset:auto 0 0;background:linear-gradient(transparent,#1f020d 28%);padding:36px 24px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #host>div{max-width:452px;margin:auto;display:grid;gap:2px;justify-items:center;pointer-events:auto}
 #host .row{flex-wrap:nowrap}#host .txt{padding:6px 9px;font-size:15px;white-space:nowrap}#host .txt .ic{width:18px;height:18px;margin-right:6px}
-#net{padding:14px 18px 0;font-size:14px;color:var(--soft);text-align:center}
-#msg{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);background:var(--ink);color:#33061a;font-weight:600;border-radius:22px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px -10px #000;overflow-wrap:anywhere}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px 24px;background:#521130;border-bottom:1px solid var(--line)}
+#net{font-size:14px;color:var(--soft)}
+#rb{min-height:44px;padding:6px 16px;font-size:15px}#rb[aria-expanded=true]{background:rgba(255,238,228,.14)}
+#tray{position:absolute;top:calc(100% + 8px);right:12px;width:min(340px,calc(100vw - 24px));padding:12px;border-radius:26px;background:#521130;border:1px solid var(--line);box-shadow:0 24px 60px -16px #000}
+#tray .em{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px}#tray .em button{border:0;font-size:30px;line-height:1;padding:8px 0;min-height:56px}
+#tray .row button{min-height:44px;padding:6px 15px;font-size:15px}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#sky div{position:absolute;bottom:90px;left:var(--l);display:grid;justify-items:center;gap:3px;animation:fly 3.4s ease-out both}
+#sky b{font-size:46px;line-height:1.1;font-weight:400}#sky b.w{font-size:18px;font-weight:700;background:var(--ink);color:#33061a;border-radius:99px;padding:9px 18px;white-space:nowrap}
+#sky span{font-size:13px;background:rgba(31,2,13,.8);border-radius:99px;padding:2px 10px;white-space:nowrap}
+@keyframes fly{0%{opacity:0;transform:translateY(20px) scale(.6)}12%{opacity:1;transform:translateY(-4vh) scale(1.08)}50%{transform:translate(var(--d),-32vh)}75%{opacity:1}100%{opacity:0;transform:translateY(-64vh)}}
+#msg{position:fixed;z-index:9;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);background:var(--ink);color:#33061a;font-weight:600;border-radius:22px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px -10px #000;overflow-wrap:anywhere}
 .qr{justify-items:center;text-align:center}.qr div{background:#fff;padding:16px;border-radius:26px;width:min(230px,70vw)}.qr svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="net" role="status">Kobler til …</div>
+<div id="top"><span id="net" role="status">Kobler til …</span><button type="button" id="rb" aria-expanded="false" aria-controls="tray" hidden><span aria-hidden="true">🥂</span> Reager</button><div id="tray" hidden></div></div>
+<div id="sky" aria-hidden="true"></div>
 <main><div id="view"></div><div id="live"></div><p id="msg" role="status"></p></main>
 <div id="host"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -138,7 +150,7 @@ function take(k,t){if(!/^(state|p\/\w+|a\/\d+\/\w+)$/.test(k)||t.length>6000)ret
 function net(){$('net').textContent=clients.some(c=>c.connected)?'Tilkoblet'+(HOST?', du er vert':''):'Kobler til …'}
 if(window.mqtt)clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'nv'+rnd(),keepalive:30,reconnectPeriod:2500,connectTimeout:8000});
   c.on('connect',()=>{c.subscribe(ROOT+'#',{qos:1});setTimeout(()=>Object.keys(own).forEach(k=>D[k]?.run===S().run&&send(c,k)),2000);net()});
-  c.on('message',(t,m)=>m.length&&take(t.slice(ROOT.length),m.toString()));c.on('close',net);c.on('error',()=>{});return c});
+  c.on('message',(t,m)=>t===ROOT+'reaksjon'?got(m.toString()):m.length&&take(t.slice(ROOT.length),m.toString()));c.on('close',net);c.on('error',()=>{});return c});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)clients.forEach(c=>{if(!c.connected)c.reconnect()})});
 
 /* ---------- tegninger ---------- */
@@ -180,7 +192,7 @@ function sheet(p,w,mode,label){const W=wines()[w],d=mode==='ask'?cur(w,p):ans(w,
 
 function fixer(){const s=S(),p=fix.id&&people().find(p=>p.id===fix.id);
  if(!p)return['folk',`<div class="head"><h1>Deltakere</h1></div>`,`<section><ol>${people().map(p=>{const a=ans(s.i,p.id),q=`data-id="${E(p.id)}"`;return`<li><div><b>${E(p.label)}</b><br><span class="small soft">Ble med ${new Date(joined(p)).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})}${s.phase==='start'?'':a?`, <span class="ok">har svart på vin ${s.i+1}</span>`:`, mangler vin ${s.i+1}`}${p.know?', utenfor konkurransen':''}</span></div><div class="row" style="gap:0">${btn('who','Rett','txt',q)}${p.id===my.id?'':btn('kick',sure===p.id?'Sikker?':'Fjern',sure===p.id?'txt gold':'txt',q)}</div></li>`}).join('')}</ol></section>
-  <section><form data-form="guest"><label for="gn">Legg til en uten telefon<input class="in" id="gn" name="name" maxlength="20" placeholder="Navn" required></label><button>Legg til</button></form><p class="soft small">Trykk «Rett» for å svare for personen.</p></section><div class="stack">${btn('unfix','Tilbake til spillet','go')}</div>`];
+  <section><form data-form="guest"><label for="gn">Legg til en uten telefon<input class="in" id="gn" name="name" maxlength="20" placeholder="Navn" required></label><button>Legg til</button></form><p class="soft small">Trykk «Rett» for å svare for personen.</p></section><section><h2>Reaksjoner</h2><p class="soft small">${s.quiet?'Av. Ingen kan sende emojier.':'På. Emojier og korte replikker flyter over skjermen hos alle.'}</p>${btn('quiet',s.quiet?'Skru på reaksjoner':'Skru av reaksjoner')}</section><div class="stack">${btn('unfix','Tilbake til spillet','go')}</div>`];
  const n=s.phase==='start'?0:s.i+1;
  return['fix'+p.id+fix.w+'|'+p.know,`<div class="head"><h1>${E(p.label)}</h1>${n?`<p class="soft">Velg vin og rett svaret</p><div class="row mid">${Array.from({length:n},(x,i)=>btn('wine','Vin '+(i+1),'tag'+(i===fix.w?' on':''),`data-w="${i}" aria-pressed="${i===fix.w}"`)).join('')}</div>`:''}</div>
  ${n?sheet(p,fix.w,'ask','Lagre endringen')+'<div style="height:30px"></div>':''}<section><form data-form="rename"><label for="rn">Navn<input class="in" id="rn" name="name" maxlength="20" value="${E(p.name)}" required></label><button>Lagre navnet</button></form></section>`,`<section class="stack"><p class="soft small">${p.know?'Kjenner vinene: gir stjerner og smak, men er ikke med i konkurransen.':'Er med i konkurransen.'}</p>${btn('know',p.know?'Ta med i konkurransen':'Kjenner vinene, ta ut av konkurransen')}</section><div class="stack">${btn('fix','Tilbake til deltakerne')}</div>`]}
@@ -208,7 +220,26 @@ function view(){const s=S(),m=me(),W=wines(),w=s.i,n=w+1;
 function bar(){if(!HOST||!me()||form||fix)return'';const s=S(),more=s.i+1<wines().length,g=given(s.i).length,n=people().length;
  return'<div>'+({start:()=>btn('go','Start med vin 1','go'),taste:()=>btn('go',g<n?(warn?`${n-g} mangler. Vis fasit likevel?`:`Vis fasit (${g} av ${n} har svart)`):`${g} av ${n} har svart. Vis fasit`,g>=n?'go all':warn?'go sure':'go')+(n-g>0&&n-g<4?`<p class="soft small">Venter på ${people().filter(p=>!ans(s.i,p.id)).map(p=>E(p.label)).join(', ')}</p>`:''),reveal:()=>btn('go',more?`Neste: vin ${s.i+2}`:'Vis sluttresultatet','go'),final:()=>more?btn('go',`Smak vin ${s.i+2}`,'go'):''})[s.phase]()+'<div class="row mid" style="gap:0">'+btn('fix',ikon('folk')+`Deltakere (${n})`,'txt')+(s.phase==='start'?'':btn('back',s.phase==='taste'?(s.i?'Tilbake til vin '+s.i:'Tilbake til start'):s.phase==='reveal'?'Åpne vin '+(s.i+1)+' for svar igjen':'Tilbake til siste fasit','txt'))+'</div></div>'}
 function draw(id,h){const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}}
-function render(){const v=view(),page=v[0].split('|')[0];if(v[0]!==last){$('view').className=page!==lastPage?'new':'';$('view').innerHTML=v[1];last=v[0];if(page!==lastPage){lastPage=page;scrollTo(0,0)}}draw('live',v[2]);draw('host',bar());net()}
+function render(){const v=view(),page=v[0].split('|')[0];if(v[0]!==last){$('view').className=page!==lastPage?'new':'';$('view').innerHTML=v[1];last=v[0];if(page!==lastPage){lastPage=page;scrollTo(0,0)}}draw('live',v[2]);draw('host',bar());net();canreact()}
+
+/* ---------- reaksjoner ---------- */
+/* Sendes uten å lagres og går utenom svar og poeng. Bare nummeret i listen sendes, aldri fri tekst. */
+const EMO=['🥂','🍷','😍','😂','🔥','🤯','🤢','🎉'],ORD=['Skål!','Aner ikke','Denne kan jeg!','Nydelig','Æsj','Mer vin!'],REAK=[...EMO,...ORD];
+let seen=[],lastsent=0;
+const tray=on=>{$('tray').hidden=!on;$('rb').setAttribute('aria-expanded',on)};
+$('tray').innerHTML='<div class="em">'+EMO.map((e,i)=>`<button type="button" data-re="${i}">${e}</button>`).join('')+'</div><div class="row">'+ORD.map((e,i)=>`<button type="button" data-re="${i+EMO.length}">${e}</button>`).join('')+'</div>';
+function canreact(){const ok=!!me()&&!S().quiet;$('rb').hidden=!ok;if(!ok)tray(false)}
+function got(t){let v;try{v=JSON.parse(t)}catch{return}
+  if(!v||typeof v.id!=='string'||seen.includes(v.id)||S().quiet||!me()||document.hidden)return;const p=people().find(p=>p.id===v.p),x=REAK[v.i];if(!p||!x)return;
+  seen=[...seen.slice(-80),v.id];const sky=$('sky');if(sky.childElementCount>14)return;
+  const e=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span');b.textContent=x;if(v.i>=EMO.length)b.className='w';n.textContent=p.label;e.append(b,n);
+  e.style.setProperty('--l',4+Math.random()*(b.className?28:62)+'%');e.style.setProperty('--d',(Math.random()*50-25)+'px');sky.append(e);setTimeout(()=>e.remove(),3400)}
+function react(i){const m=me();if(!m||Date.now()-lastsent<600)return;lastsent=Date.now();const t=JSON.stringify({id:rnd(),p:m.id,i});got(t);clients.forEach(c=>c.connected&&c.publish(ROOT+'reaksjon',t,{qos:0}))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-re]');if(b)react(+b.dataset.re);else if(e.target.closest('#rb'))tray($('tray').hidden);});
+/* Et trykk utenfor lukker bare menyen, og treffer ikke svaret under. */
+let eat=false;
+addEventListener('pointerdown',e=>{eat=!$('tray').hidden&&!e.target.closest('#tray,#rb');if(eat){e.stopPropagation();tray(false)}},true);
+addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);
 
 /* ---------- handlinger ---------- */
 function say(t,id){$('msg').textContent=t;clearTimeout(tick);tick=setTimeout(()=>$('msg').textContent='',5000);if(id)$(id)?.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -217,7 +248,7 @@ const twice=(k,f)=>{if(sure!==k){sure=k;render();clearTimeout(twice.t);twice.t=s
 const A={
  go(){const s=S(),more=s.i+1<wines().length;if(s.phase==='taste'&&given(s.i).length<people().length&&!warn){warn=true;render();setTimeout(()=>{warn=false;render()},4000);return}warn=edit=false;s.phase==='start'?go('taste',0):s.phase==='taste'?go('reveal',s.i):more?go('taste',s.i+1):go('final',s.i)},
  back(){const s=S();s.phase==='final'?go('reveal',s.i):s.phase==='reveal'?go('taste',s.i):s.i?go('reveal',s.i-1):go('start',0)},
- edit(){edit=true;render()},know(){const p=D['p/'+fix.id];put('p/'+p.id,{...p,know:!p.know})},takeover(b){const id=b.dataset.id;dup=null;my={id,run:S().run,name:D['p/'+id].name};keep();render()},other(){join(dup.name,dup.know)},rejoin(){dup=null;render()},fix(){fix={};render()},unfix(){fix=null;render()},who(b){fix={id:b.dataset.id,w:S().i};render()},wine(b){fix.w=+b.dataset.w;render()},
+ edit(){edit=true;render()},quiet(){put('state',{...S(),quiet:!S().quiet})},know(){const p=D['p/'+fix.id];put('p/'+p.id,{...p,know:!p.know})},takeover(b){const id=b.dataset.id;dup=null;my={id,run:S().run,name:D['p/'+id].name};keep();render()},other(){join(dup.name,dup.know)},rejoin(){dup=null;render()},fix(){fix={};render()},unfix(){fix=null;render()},who(b){fix={id:b.dataset.id,w:S().i};render()},wine(b){fix.w=+b.dataset.w;render()},
  kick(b){const id=b.dataset.id;twice(id,()=>{const p=D['p/'+id];put('p/'+p.id,{...p,gone:true})})},
  add(){form=true;render()},cancel(){form=false;render()},
  drop(b){put('state',{...S(),extra:S().extra.filter((x,i)=>i!=b.dataset.i)})},
