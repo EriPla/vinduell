@@ -36,6 +36,7 @@ button.tag{min-height:44px;padding-inline:18px;font-size:16px}
 .star{display:flex;gap:6px;width:100%;max-width:340px;margin:auto}.star svg{flex:1;height:auto}.star.live{touch-action:pan-y;cursor:pointer;border-radius:16px}
 .opts{display:flex;flex-wrap:wrap;gap:9px}.opts label{position:relative;display:block}.opts input{position:absolute;opacity:0;inset:0}
 .opts span{display:block;padding:10px 18px;border-radius:99px;border:1px solid var(--line);font-weight:500;transition:background .25s,color .25s,border-color .25s}
+h3 .fl{width:24px;height:24px;margin:0 0 0 6px;vertical-align:-3px}.ic{width:24px;height:24px;flex:none;vertical-align:-6px;margin-right:9px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .fl{width:21px;height:21px;flex:none;border-radius:50%;vertical-align:-4px;margin-right:9px}.opts span{display:inline-flex;align-items:center}.opts.done span:not(.me):not(.right) .fl,.opts.sent span:not(.me) .fl{opacity:.4}
 .opts .me,.opts input:checked+span{background:var(--ink);border-color:var(--ink);color:#33061a;font-weight:600}.opts input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .opts.done span{color:rgba(255,243,236,.42)}.opts.done .me{background:rgba(255,243,236,.2);border-color:transparent;color:var(--ink)}.opts.sent span{color:rgba(255,243,236,.42)}.opts.sent .me{color:#33061a}
@@ -81,6 +82,12 @@ const FLAGG="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"51
 const flag=`<img class="fl" alt="" src="data:image/svg+xml,${encodeURIComponent(FLAGG)}">`;
 const DRUE={hvit:['Chardonnay','Sauvignon blanc','Chenin blanc','Riesling','Aligoté','Pinot gris','Gewürztraminer','Viognier','Sémillon','Annen'],
  'rød':['Merlot','Cabernet sauvignon','Cabernet franc','Pinot noir','Syrah','Grenache','Gamay','Malbec','Mourvèdre','Annen']};
+/* Ikoner: glass (fylde), sitronskive (friskhet), sukkerbit (sødme), drueklase (tanniner). */
+const IKON={Fylde:'<path d="M7 3h10c.8 5.500-.7 10-5 10S6.200 8.500 7 3zM12 13v8M8.500 21h7"/><path d="M6.800 7h10.400"/>',
+ Friskhet:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.500"/><path d="M12 5.500v13M6.400 8.800l11.200 6.400M17.600 8.800L6.400 15.200"/>',
+ 'Sødme':'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+ Tanniner:'<path d="M12 7V3M12 5c1.500-2 3.500-2.500 5.500-2"/><circle cx="7.500" cy="9.500" r="2.400"/><circle cx="12.300" cy="9.500" r="2.400"/><circle cx="17" cy="9.500" r="2.400"/><circle cx="9.900" cy="13.800" r="2.400"/><circle cx="14.600" cy="13.800" r="2.400"/><circle cx="12.200" cy="18.200" r="2.400"/>'};
+const ikon=t=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IKON[t]}</svg>`;
 const SMAK=t=>[['Fylde','Lett','Fyldig','Hvor tung vinen kjennes i munnen'],['Friskhet','Rund','Svært frisk','Syren som får munnen til å vanne'],t==='hvit'?['Sødme','Tørr','Søt','Hvor søt den smaker']:['Tanniner','Myke','Stramme','Hvor mye den strammer og tørker i munnen']];
 /* Poeng: region 5, drue 5, pris inntil 5 (minus 1 per hele 20 kr), hver smak inntil 3 (minus 1 per trinn). Maks 24. */
 function pts(a,W){const land=a.land===W.land?5:0,drue=a.drue===W.drue?5:0,pris=a.price==null?0:Math.max(0,5-Math.floor(Math.abs(a.price-W.price)/20)),smak=(W.smak||[]).map((f,i)=>f?Math.max(0,3-Math.abs(f-(a.smak?.[i]??99))):0);
@@ -153,10 +160,10 @@ function sheet(p,w,mode,label){const W=wines()[w],d=mode==='ask'?cur(w,p):ans(w,
  const val=(id,v,f,fmt,m)=>ask?`<span class="gold" id="v-${id}">${v!=null?fmt(v):'Dra'}</span>`:`<span>${v!=null?`<span class="soft">${fmt(v)}</span>`:''}${m!=null?` <span class="rose">&nbsp;${fmt(m)}</span>`:''}${show&&f?` <b class="ok">${v!=null?'&nbsp;':''}${fmt(f)}</b>`:''}</span>`;
  const kr=v=>num(v)+' kr',n12=v=>num(v),mp=avg(a=>a.price),kpris=v=>num(Math.round(v))+' kr';
  const h=`<section><div class="q"><h3 id="sl">Hvor god er den?</h3>${ask?`<span class="gold" id="st">${d.stars?num(d.stars):''}</span>`:''}</div>${show?`<div class="cmp"><div><span class="big">${d.stars?num(d.stars):'–'}</span><span class="soft small">Du</span></div><div><span class="big">${num(mean(w))}</span><span class="soft small">Bordet</span></div><div><span class="big ok">${W.ap?num(W.ap/20):'–'}</span><span class="soft small">Aperitif.no</span></div></div>`:''}<div class="star${ask?' live':''}" ${ask?`id="star" role="slider" tabindex="0" aria-labelledby="sl" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${d.stars||0}"`:''}>${stars(d.stars||0)}</div></section>
- ${game||show?`<section><div class="q"><h3>Hvilken region?</h3></div>${opt('land',LAND,W.land)}${show&&W.sted?`<p class="ok">${E(W.sted)}</p>`:''}</section>
+ ${game||show?`<section><div class="q"><h3>Hvilken region? ${flag}</h3></div>${opt('land',LAND,W.land)}${show&&W.sted?`<p class="ok">${E(W.sted)}</p>`:''}</section>
  <section><div class="q"><h3>Hvilken drue er det mest av?</h3></div>${opt('drue',DRUE[W.type],W.drue)}${show&&W.druer?`<p class="ok">${E(W.druer)}</p>`:''}</section>
  <section>${show?'<div class="key"><span><i></i>Du</span><span><i class="s"></i>Snittet</span><span><i class="f"></i>Fasit</span></div>':''}<div class="q"><h3>${show?'Pris':'Hva koster den?'}</h3>${val('price',d.price,W.price,kpris,mp)}</div>${slide('s-price',d.price,W.price,mp)}<div class="ends"><span>0 kr</span><span>400 kr</span></div></section>`:''}
- <section><h3>Hvordan smaker den?</h3>${SMAK(W.type).map(([t,a,b,why],i)=>{const m=avg(x=>x.smak?.[i]);return`<div class="taste"><div class="q"><b>${t}</b>${val(i,d.smak?.[i],W.smak?.[i],n12,m)}</div>${ask?`<p class="soft small">${why}</p>`:''}${slide('s-'+i,d.smak?.[i],W.smak?.[i],m)}<div class="ends"><span>${a}</span><span>${b}</span></div></div>`}).join('')}</section>`;
+ <section><h3>Hvordan smaker den?</h3>${SMAK(W.type).map(([t,a,b,why],i)=>{const m=avg(x=>x.smak?.[i]);return`<div class="taste"><div class="q"><b>${ikon(t)}${t}</b>${val(i,d.smak?.[i],W.smak?.[i],n12,m)}</div>${ask?`<p class="soft small">${why}</p>`:''}${slide('s-'+i,d.smak?.[i],W.smak?.[i],m)}<div class="ends"><span>${a}</span><span>${b}</span></div></div>`}).join('')}</section>`;
  if(!ask)return h;const m=missing(d,p).length;return`<form data-form="answer" novalidate style="gap:0">${h}<button class="go${m?' part':''}" id="send" data-l="${label}">${sendtxt(m,label)}</button></form>`}
 
 function fixer(){const s=S(),p=fix.id&&people().find(p=>p.id===fix.id);
